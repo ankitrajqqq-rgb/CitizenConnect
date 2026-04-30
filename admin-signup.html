@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CitizenConnect - Admin Sign Up</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    
+    :root {
+      --primary: #4361ee;
+      --primary-dark: #3a56d4;
+      --secondary: #7209b7;
+      --text: #2d3748;
+      --light: #f8f9fa;
+      --gray: #a0aec0;
+      --error: #e53e3e;
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .bg-circle {
+      position: absolute;
+      border-radius: 50%;
+      background: linear-gradient(120deg, rgba(114,9,183,0.1) 0%, rgba(67,97,238,0.15) 100%);
+      z-index: -1;
+    }
+    .circle-1 { width: 300px; height: 300px; top: -100px; left: -100px; animation: float 15s infinite ease-in-out; }
+    .circle-2 { width: 200px; height: 200px; bottom: -50px; right: -50px; animation: float 12s infinite ease-in-out reverse; }
+    .circle-3 { width: 150px; height: 150px; top: 50%; right: 20%; animation: float 10s infinite ease-in-out 1s; }
+
+    .signup-container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 2.5rem;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 450px;
+      transform: translateY(20px);
+      opacity: 0;
+      animation: slideUp 0.5s forwards 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .signup-container::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 6px;
+      background: linear-gradient(90deg, var(--secondary), var(--primary-dark));
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 1.8rem;
+    }
+    .logo { text-align: center; margin-bottom: 1.5rem; color: var(--secondary); font-size: 2.5rem; }
+
+    .form-group { margin-bottom: 1.5rem; position: relative; }
+    .form-group label { display: block; margin-bottom: 0.5rem; color: var(--text); font-weight: 500; font-size: 0.9rem; }
+
+    .input-with-icon { position: relative; }
+    .input-with-icon i {
+      position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+      color: var(--gray); transition: all 0.3s ease;
+    }
+    .input-with-icon input {
+      width: 100%; padding: 0.8rem 1rem 0.8rem 2.8rem;
+      border: 2px solid #e2e8f0; border-radius: 8px;
+      font-size: 1rem; transition: all 0.3s ease; background: var(--light);
+    }
+    .input-with-icon input:focus {
+      border-color: var(--secondary);
+      box-shadow: 0 0 0 3px rgba(114, 9, 183, 0.2);
+      outline: none;
+    }
+    .input-with-icon:focus-within i { color: var(--secondary); }
+
+    /* NEW: Wrapper for password fields and toggles */
+    .password-wrapper {
+        display: flex;
+        align-items: center;
+    }
+    .password-wrapper .input-with-icon {
+        flex-grow: 1;
+    }
+    .password-toggle {
+        margin-left: 12px;
+        color: var(--gray);
+        cursor: pointer;
+        transition: color 0.3s ease;
+    }
+    .password-wrapper:focus-within .password-toggle {
+        color: var(--secondary);
+    }
+
+    .btn {
+      width: 100%; padding: 1rem;
+      background: linear-gradient(90deg, var(--secondary), var(--primary-dark));
+      color: white; border: none; border-radius: 8px;
+      cursor: pointer; font-size: 1rem; font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 6px rgba(114, 9, 183, 0.2);
+      position: relative; overflow: hidden;
+    }
+    .btn::before {
+      content: ''; position: absolute; top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: all 0.6s ease;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 7px 14px rgba(114, 9, 183, 0.3); }
+    .btn:hover::before { left: 100%; }
+    .btn:active { transform: translateY(0); }
+
+    .signup-link { text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--text); }
+    .signup-link a { color: var(--primary); text-decoration: none; font-weight: 600; transition: all 0.3s ease; }
+    .signup-link a:hover { color: var(--secondary); text-decoration: underline; }
+
+    .admin-key { display: block; margin-top: 1rem; font-size: 0.8rem; color: var(--gray); }
+
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(0deg);} 50% { transform: translateY(-20px) rotate(5deg);} }
+    .error-message { color: var(--error); font-size: 0.9rem; margin-top: 0.5rem; display: none; animation: shake 0.3s ease; }
+    @keyframes shake { 0%,100% { transform: translateX(0);} 20%,60% { transform: translateX(-5px);} 40%,80% { transform: translateX(5px);} }
+
+    @media (max-width: 480px) {
+      .signup-container { padding: 2rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-circle circle-1"></div>
+  <div class="bg-circle circle-2"></div>
+  <div class="bg-circle circle-3"></div>
+  
+  <div class="signup-container">
+    <div class="logo"><i class="fas fa-user-shield"></i></div>
+    <h2>Admin Registration</h2>
+    <form id="adminSignupForm">
+      <div class="form-group">
+        <label for="adminName">Full Name</label>
+        <div class="input-with-icon">
+          <i class="fas fa-user"></i>
+          <input type="text" id="adminName" placeholder="Enter your full name" required />
+        </div>
+        <div class="error-message" id="name-error">Please enter your name</div>
+      </div>
+      
+      <div class="form-group">
+        <label for="adminEmail">Email</label>
+        <div class="input-with-icon">
+          <i class="fas fa-envelope"></i>
+          <input type="email" id="adminEmail" placeholder="Enter your email" required />
+        </div>
+        <div class="error-message" id="email-error">Please enter a valid email</div>
+      </div>
+      
+      <div class="form-group">
+        <label for="adminPassword">Password</label>
+        <div class="password-wrapper">
+          <div class="input-with-icon">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="adminPassword" placeholder="Create a password" required />
+          </div>
+          <i class="fas fa-eye password-toggle" id="passwordToggle"></i>
+        </div>
+        <div class="error-message" id="password-error">Password must be at least 6 characters</div>
+      </div>
+      
+      <div class="form-group">
+        <label for="adminKey">Admin Key</label>
+        <div class="password-wrapper">
+          <div class="input-with-icon">
+            <i class="fas fa-key"></i>
+            <input type="password" id="adminKey" placeholder="Enter admin registration key" required />
+          </div>
+          <i class="fas fa-eye password-toggle" id="adminKeyToggle"></i>
+        </div>
+        <span class="admin-key">Contact system administrator to get the admin key</span>
+        <div class="error-message" id="key-error">Invalid admin key</div>
+      </div>
+      
+      <button type="submit" class="btn">Register as Admin</button>
+      
+      <div class="signup-link">
+        Already have an account? <a href="admin-login.html">Login</a>
+      </div>
+    </form>
+  </div>
+
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+
+    const supabaseUrl = "https://aulhxgfmfmglokzctcjb.supabase.co";
+    const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF1bGh4Z2ZtZm1nbG9remN0Y2piIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY5NTM5NjUsImV4cCI6MjA5MjUyOTk2NX0.d5J8NHSp4Rkgjkb7_W7dsJeHLGr8nRh8FPuVwPBOzeo";
+
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    const adminSignupForm = document.getElementById('adminSignupForm');
+    const nameError = document.getElementById('name-error');
+    const emailError = document.getElementById('email-error');
+    const passwordError = document.getElementById('password-error');
+    const keyError = document.getElementById('key-error');
+
+    // NEW: Get password toggle elements
+    const passwordInput = document.getElementById('adminPassword');
+    const passwordToggle = document.getElementById('passwordToggle');
+    const adminKeyInput = document.getElementById('adminKey');
+    const adminKeyToggle = document.getElementById('adminKeyToggle');
+
+    // Predefined admin key (in a real app, this would be more secure)
+    const ADMIN_KEY = "admin123";
+
+    // NEW: Helper function to set up password visibility toggles
+    function setupPasswordToggle(toggleElement, inputElement) {
+        if (toggleElement && inputElement) {
+            toggleElement.addEventListener('click', function() {
+                const type = inputElement.getAttribute('type') === 'password' ? 'text' : 'password';
+                inputElement.setAttribute('type', type);
+                this.classList.toggle('fa-eye');
+                this.classList.toggle('fa-eye-slash');
+            });
+        }
+    }
+
+    // NEW: Initialize both toggles
+    setupPasswordToggle(passwordToggle, passwordInput);
+    setupPasswordToggle(adminKeyToggle, adminKeyInput);
+
+
+    adminSignupForm.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const name = document.getElementById('adminName').value.trim();
+      const email = document.getElementById('adminEmail').value.trim();
+      const password = document.getElementById('adminPassword').value;
+      const adminKey = document.getElementById('adminKey').value;
+
+      // Reset error messages
+      nameError.style.display = "none";
+      emailError.style.display = "none";
+      passwordError.style.display = "none";
+      keyError.style.display = "none";
+
+      let hasError = false;
+
+      if (!name) {
+        nameError.style.display = "block";
+        hasError = true;
+      }
+      
+      if (!email) {
+        emailError.style.display = "block";
+        hasError = true;
+      }
+      
+      if (password.length < 6) {
+        passwordError.style.display = "block";
+        hasError = true;
+      }
+      
+      if (adminKey !== ADMIN_KEY) {
+        keyError.style.display = "block";
+        hasError = true;
+      }
+
+      if (hasError) return;
+
+      try {
+        const { data, error } = await supabase.auth.signUp({
+          email: email,
+          password: password,
+          options: {
+            data: {
+              name: name,
+              role: "admin"
+            }
+          }
+        });
+
+        if (error) throw error;
+
+        if (data.user) {
+          // Save user data with admin role in users table
+          await supabase.from('users').insert([{
+            id: data.user.id,
+            name: name,
+            email: email,
+            role: "admin",
+            created_at: new Date().toISOString()
+          }]);
+        }
+
+        alert("Admin account created successfully!");
+        window.location.href = "admin-dashboard.html";
+      } catch (error) {
+        alert("Registration failed: " + error.message);
+      }
+    });
+  </script>
+</body>
+</html>

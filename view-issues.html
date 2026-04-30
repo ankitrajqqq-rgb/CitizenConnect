@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CitizenConnect - View Reported Issues</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    
+    :root {
+      --primary: #4361ee;
+      --primary-dark: #3a56d4;
+      --secondary: #7209b7;
+      --accent: #06d6a0;
+      --error: #e53e3e;
+      --warning: #dd6b20;
+      --text: #2d3748;
+      --text-light: #718096;
+      --light: #f8f9fa;
+      --gray: #e2e8f0;
+      --white: #ffffff;
+      --border-radius: 12px;
+      --transition: all 0.3s ease;
+      --shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .view-issues-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      animation: fadeIn 0.5s ease;
+    }
+    
+    /* Header */
+    .view-issues-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 2rem;
+      animation: slideDown 0.5s ease;
+    }
+    
+    .back-button {
+      display: flex;
+      align-items: center;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+      transition: var(--transition);
+      margin-right: 1.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      background: var(--white);
+      box-shadow: var(--shadow);
+    }
+    
+    .back-button:hover {
+      transform: translateX(-3px);
+      background: var(--primary);
+      color: var(--white);
+    }
+    
+    .back-button i {
+      margin-right: 0.5rem;
+    }
+    
+    .view-issues-title {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    
+    /* Filters and Search */
+    .controls {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      animation: slideUp 0.5s ease 0.2s forwards;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    
+    .filter-group {
+      flex: 1;
+      min-width: 200px;
+    }
+    
+    .filter-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+    
+    .filter-select {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border: 2px solid var(--gray);
+      border-radius: 8px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1rem;
+      transition: var(--transition);
+      background: var(--white);
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24' height='24'%3E%3Cpath fill='none' d='M0 0h24v24H0z'/%3E%3Cpath d='M12 15l-4.243-4.243 1.415-1.414L12 12.172l2.828-2.829 1.415 1.414z' fill='rgba(67,97,238,1)'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      background-size: 1rem;
+    }
+    
+    .filter-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+      outline: none;
+    }
+    
+    .search-box {
+      position: relative;
+      flex: 2;
+      min-width: 250px;
+    }
+    
+    .search-input {
+      width: 100%;
+      padding: 0.8rem 1rem 0.8rem 2.8rem;
+      border: 2px solid var(--gray);
+      border-radius: 8px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1rem;
+      transition: var(--transition);
+    }
+    
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+      outline: none;
+    }
+    
+    .search-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-light);
+    }
+    
+    .view-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+    
+    .view-btn {
+      padding: 0.8rem;
+      border: 2px solid var(--gray);
+      border-radius: 8px;
+      background: var(--white);
+      color: var(--text);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    
+    .view-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--white);
+    }
+    
+    .view-btn:hover {
+      border-color: var(--primary);
+    }
+    
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      animation: slideUp 0.5s ease 0.4s forwards;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    
+    .stat-card {
+      background: var(--white);
+      border-radius: var(--border-radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .stat-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-right: 1rem;
+      flex-shrink: 0;
+    }
+    
+    .icon-total {
+      background: rgba(67, 97, 238, 0.1);
+      color: var(--primary);
+    }
+    
+    .icon-open {
+      background: rgba(221, 107, 32, 0.1);
+      color: var(--warning);
+    }
+    
+    .icon-progress {
+      background: rgba(59, 130, 246, 0.1);
+      color: #3b82f6;
+    }
+    
+    .icon-resolved {
+      background: rgba(6, 214, 160, 0.1);
+      color: var(--accent);
+    }
+    
+    .stat-content {
+      flex-grow: 1;
+    }
+    
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+    
+    .stat-label {
+      font-size: 0.9rem;
+      color: var(--text-light);
+    }
+    
+    /* Issues Table */
+    .issues-table-container {
+      background: var(--white);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      animation: slideUp 0.5s ease 0.6s forwards;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    
+    .issues-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    .issues-table th {
+      background-color: var(--primary);
+      color: var(--white);
+      padding: 1rem;
+      text-align: left;
+      font-weight: 500;
+      position: sticky;
+      top: 0;
+    }
+    
+    .issues-table th i {
+      margin-left: 0.5rem;
+    }
+    
+    .issues-table td {
+      padding: 1rem;
+      border-bottom: 1px solid var(--gray);
+      transition: var(--transition);
+    }
+    
+    .issues-table tr:last-child td {
+      border-bottom: none;
+    }
+    
+    .issues-table tr {
+      transition: var(--transition);
+    }
+    
+    .issues-table tr:hover {
+      background-color: rgba(67, 97, 238, 0.03);
+    }
+        
+    .status-badge {
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: inline-block;
+      text-transform: capitalize;
+    }
+    
+    .status-reported, .status-open {
+      background: rgba(221, 107, 32, 0.1);
+      color: var(--warning);
+    }
+    
+    .status-progress {
+      background: rgba(59, 130, 246, 0.1);
+      color: #3b82f6;
+    }
+    
+    .status-resolved {
+      background: rgba(6, 214, 160, 0.1);
+      color: var(--accent);
+    }
+    
+    .action-btn {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 6px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+    }
+    
+    .btn-view {
+      background: var(--light);
+      color: var(--text);
+    }
+    
+    .btn-view:hover {
+      background: var(--gray);
+    }
+    
+    .btn-resolve {
+      background: var(--accent);
+      color: var(--white);
+      margin-left: 0.5rem;
+    }
+    
+    .btn-resolve:hover {
+      background: #05b387;
+    }
+
+    .btn-resolve:disabled {
+        background: #e2e8f0;
+        color: #718096;
+        cursor: not-allowed;
+    }
+    
+    .action-btn i {
+      margin-right: 0.3rem;
+    }
+    
+    /* Pagination */
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem;
+      background: var(--white);
+      border-top: 1px solid var(--gray);
+    }
+    
+    .pagination-info {
+      color: var(--text-light);
+      font-size: 0.9rem;
+    }
+    
+    .pagination-controls {
+      display: flex;
+      gap: 0.5rem;
+    }
+    
+    .page-btn {
+      padding: 0.5rem 0.8rem;
+      border: 1px solid var(--gray);
+      border-radius: 6px;
+      background: var(--white);
+      color: var(--text);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    
+    .page-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    
+    .page-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--white);
+    }
+     .page-btn:disabled {
+        background: var(--light);
+        color: var(--text-light);
+        cursor: not-allowed;
+     }
+    
+    /* Empty State & Loader */
+    .table-state {
+      text-align: center;
+      padding: 3rem;
+    }
+    
+    .state-icon {
+      font-size: 4rem;
+      color: var(--text-light);
+      margin-bottom: 1.5rem;
+    }
+    
+    .state-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+    
+    .state-text {
+      color: var(--text-light);
+    }
+    
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    @keyframes slideDown {
+      from {
+        transform: translateY(-20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    
+    @keyframes slideUp {
+      from {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .view-issues-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .back-button {
+        margin-bottom: 1rem;
+      }
+      
+      .controls {
+        flex-direction: column;
+      }
+      
+      .filter-group, .search-box {
+        min-width: 100%;
+      }
+      
+      .issues-table-container {
+        overflow-x: auto;
+      }
+      
+      .pagination {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: flex-start;
+      }
+      
+      .pagination-controls {
+        align-self: stretch;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="view-issues-container">
+    <div class="view-issues-header">
+      <a href="dashboard.html" class="back-button">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+      </a>
+      <h1 class="view-issues-title">View Reported Issues</h1>
+    </div>
+    
+    <div class="controls">
+      <div class="filter-group">
+        <label for="statusFilter">Status</label>
+        <select id="statusFilter" class="filter-select">
+          <option value="all">All Statuses</option>
+          <option value="reported">Open</option>
+          <option value="progress">In Progress</option>
+          <option value="resolved">Resolved</option>
+        </select>
+      </div>
+      
+      <div class="filter-group">
+        <label for="categoryFilter">Category</label>
+        <select id="categoryFilter" class="filter-select">
+          <option value="all">All Categories</option>
+          <option value="roads">Roads</option>
+          <option value="sanitation">Sanitation</option>
+          <option value="utilities">Utilities</option>
+          <option value="parks">Parks</option>
+          <option value="public">Public Facilities</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      
+      <div class="search-box">
+        <label for="searchInput">Search</label>
+        <div style="position: relative;">
+          <i class="fas fa-search search-icon"></i>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search by title, description or reporter...">
+        </div>
+      </div>
+    </div>
+    
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-icon icon-total">
+          <i class="fas fa-list"></i>
+        </div>
+        <div class="stat-content">
+          <div id="total-issues" class="stat-value">0</div>
+          <div class="stat-label">Total Issues</div>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon icon-open">
+          <i class="fas fa-clock"></i>
+        </div>
+        <div class="stat-content">
+          <div id="open-issues" class="stat-value">0</div>
+          <div class="stat-label">Open Issues</div>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon icon-progress">
+          <i class="fas fa-tools"></i>
+        </div>
+        <div class="stat-content">
+          <div id="progress-issues" class="stat-value">0</div>
+          <div class="stat-label">In Progress</div>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon icon-resolved">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-content">
+          <div id="resolved-issues" class="stat-value">0</div>
+          <div class="stat-label">Resolved</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="issues-table-container">
+      <table class="issues-table">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Status</th>
+            <th>Reported By</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="issues-tbody">
+          </tbody>
+      </table>
+      
+      <div class="pagination">
+        <div class="pagination-info" id="pagination-info">
+          Showing 0-0 of 0 issues
+        </div>
+        <div class="pagination-controls" id="pagination-controls">
+          </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+
+    const supabaseUrl = "https://aulhxgfmfmglokzctcjb.supabase.co";
+    const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF1bGh4Z2ZtZm1nbG9remN0Y2piIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY5NTM5NjUsImV4cCI6MjA5MjUyOTk2NX0.d5J8NHSp4Rkgjkb7_W7dsJeHLGr8nRh8FPuVwPBOzeo";
+
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    let allIssues = [];
+    let currentPage = 1;
+    const pageSize = 5;
+
+    const tbody = document.getElementById('issues-tbody');
+    const statusFilter = document.getElementById('statusFilter');
+    const categoryFilter = document.getElementById('categoryFilter');
+    const searchInput = document.getElementById('searchInput');
+
+    async function fetchIssues() {
+      showLoader();
+      let query = supabase.from('issues').select('*').order('created_at', { ascending: false });
+
+      // Apply filters
+      const statusValue = statusFilter.value;
+      if (statusValue !== 'all') {
+          const statusQueryValue = statusValue === 'open' ? 'reported' : statusValue;
+          query = query.eq('status', statusQueryValue);
+      }
+
+      const categoryValue = categoryFilter.value;
+      if (categoryValue !== 'all') {
+        query = query.eq('category', categoryValue);
+      }
+
+      try {
+        const { data, error } = await query;
+        if (error) throw error;
+        allIssues = data || [];
+        renderPage();
+        updateStats();
+      } catch (error) {
+        console.error("Error fetching issues:", error);
+        showError("Failed to load issues. Please try again.");
+      }
+    }
+
+    function renderPage() {
+      const searchValue = searchInput.value.toLowerCase();
+      let filteredIssues = allIssues;
+
+      // Client-side search
+      if (searchValue) {
+        filteredIssues = allIssues.filter(issue => 
+          issue.title.toLowerCase().includes(searchValue) ||
+          issue.description.toLowerCase().includes(searchValue) ||
+          (issue.user_email || '').toLowerCase().includes(searchValue)
+        );
+      }
+      
+      const totalIssues = filteredIssues.length;
+      const totalPages = Math.ceil(totalIssues / pageSize);
+      if (currentPage > totalPages && totalPages > 0) {
+        currentPage = totalPages;
+      } else if (totalPages === 0) {
+        currentPage = 1;
+      }
+
+      const start = (currentPage - 1) * pageSize;
+      const end = start + pageSize;
+      const paginatedIssues = filteredIssues.slice(start, end);
+
+      tbody.innerHTML = '';
+      if (paginatedIssues.length === 0) {
+        showEmptyState();
+        updatePaginationInfo(0, 0, 0);
+        renderPaginationControls(0);
+        return;
+      }
+
+      paginatedIssues.forEach(issue => {
+        const tr = document.createElement('tr');
+        const isResolved = issue.status === 'resolved';
+
+        tr.innerHTML = `
+          <td>${issue.title}</td>
+          <td style="text-transform: capitalize;">${issue.category}</td>
+          <td><span class="status-badge status-${issue.status}">${issue.status === 'reported' ? 'Open' : issue.status}</span></td>
+          <td>${issue.user_email || 'N/A'}</td>
+          <td>${formatDate(issue.created_at)}</td>
+          <td>
+            <button class="action-btn btn-view" data-id="${issue.id}">
+              <i class="fas fa-eye"></i> View
+            </button>
+            <button class="action-btn btn-resolve" data-id="${issue.id}" ${isResolved ? 'disabled' : ''}>
+              <i class="fas fa-check"></i> ${isResolved ? 'Resolved' : 'Resolve'}
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      updatePaginationInfo(start + 1, Math.min(end, totalIssues), totalIssues);
+      renderPaginationControls(totalPages);
+    }
+    
+    async function updateStats() {
+        const { data: allIssuesData } = await supabase.from('issues').select('status');
+        
+        const total = allIssuesData?.length || 0;
+        const open = allIssuesData?.filter(i => i.status === 'reported').length || 0;
+        const progress = allIssuesData?.filter(i => i.status === 'progress').length || 0;
+        const resolved = allIssuesData?.filter(i => i.status === 'resolved').length || 0;
+        
+        document.getElementById('total-issues').textContent = total;
+        document.getElementById('open-issues').textContent = open;
+        document.getElementById('progress-issues').textContent = progress;
+        document.getElementById('resolved-issues').textContent = resolved;
+    }
+
+    async function handleResolveIssue(e) {
+      if (!e.target.classList.contains('btn-resolve') || e.target.disabled) return;
+      
+      const button = e.target;
+      const issueId = button.dataset.id;
+      
+      const originalText = button.innerHTML;
+      button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing';
+      button.disabled = true;
+
+      try {
+        const { error } = await supabase
+          .from('issues')
+          .update({ status: 'resolved', updated_at: new Date().toISOString() })
+          .eq('id', issueId);
+        
+        if (error) throw error;
+        
+        // Update UI locally instead of re-fetching
+        const row = button.closest('tr');
+        row.querySelector('.status-badge').className = 'status-badge status-resolved';
+        row.querySelector('.status-badge').textContent = 'Resolved';
+        button.innerHTML = '<i class="fas fa-check"></i> Resolved';
+        alert('Issue marked as resolved!');
+        updateStats(); // Refresh stats
+      } catch (error) {
+        console.error("Error resolving issue: ", error);
+        alert('Failed to resolve issue. Please try again.');
+        button.innerHTML = originalText;
+        button.disabled = false;
+      }
+    }
+
+    function renderPaginationControls(totalPages) {
+        const controls = document.getElementById('pagination-controls');
+        controls.innerHTML = '';
+        if (totalPages <= 1) return;
+
+        const prevBtn = document.createElement('button');
+        prevBtn.className = 'page-btn';
+        prevBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
+        prevBtn.disabled = currentPage === 1;
+        prevBtn.addEventListener('click', () => {
+            currentPage--;
+            renderPage();
+        });
+        controls.appendChild(prevBtn);
+
+        // Simple pagination: show first, last, and pages around current
+        for (let i = 1; i <= totalPages; i++) {
+             if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+                const pageBtn = document.createElement('button');
+                pageBtn.className = 'page-btn';
+                pageBtn.textContent = i;
+                if (i === currentPage) {
+                    pageBtn.classList.add('active');
+                }
+                pageBtn.addEventListener('click', () => {
+                    currentPage = i;
+                    renderPage();
+                });
+                controls.appendChild(pageBtn);
+            } else if (i === currentPage - 2 || i === currentPage + 2) {
+                 const ellipsis = document.createElement('span');
+                 ellipsis.textContent = '...';
+                 ellipsis.style.padding = '0.5rem';
+                 controls.appendChild(ellipsis);
+            }
+        }
+
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'page-btn';
+        nextBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
+        nextBtn.disabled = currentPage === totalPages;
+        nextBtn.addEventListener('click', () => {
+            currentPage++;
+            renderPage();
+        });
+        controls.appendChild(nextBtn);
+    }
+    
+    function showLoader() {
+        tbody.innerHTML = `<tr><td colspan="6" class="table-state"><div class="state-icon"><i class="fas fa-spinner fa-spin"></i></div><div class="state-title">Loading Issues...</div></td></tr>`;
+    }
+
+    function showEmptyState() {
+        tbody.innerHTML = `<tr><td colspan="6" class="table-state"><div class="state-icon"><i class="fas fa-box-open"></i></div><div class="state-title">No Issues Found</div><div class="state-text">There are no issues matching your criteria.</div></td></tr>`;
+    }
+    
+    function showError(message) {
+        tbody.innerHTML = `<tr><td colspan="6" class="table-state"><div class="state-icon"><i class="fas fa-exclamation-triangle"></i></div><div class="state-title">An Error Occurred</div><div class="state-text">${message}</div></td></tr>`;
+    }
+
+    function updatePaginationInfo(start, end, total) {
+      document.getElementById('pagination-info').textContent = `Showing ${total > 0 ? start : 0}-${end} of ${total} issues`;
+    }
+    
+    function formatDate(dateString) {
+      if (!dateString) return 'N/A';
+      return new Date(dateString).toLocaleDateString('en-US', {
+        year: 'numeric', month: 'short', day: 'numeric'
+      });
+    }
+    
+    // Initial Load and Event Listeners
+    document.addEventListener('DOMContentLoaded', () => {
+        fetchIssues();
+        
+        statusFilter.addEventListener('change', () => { currentPage = 1; fetchIssues(); });
+        categoryFilter.addEventListener('change', () => { currentPage = 1; fetchIssues(); });
+        searchInput.addEventListener('keyup', () => { currentPage = 1; renderPage(); });
+
+        tbody.addEventListener('click', handleResolveIssue);
+        tbody.addEventListener('click', (e) => {
+            if (e.target.classList.contains('btn-view')) {
+                const issue = allIssues.find(i => i.id === e.target.dataset.id);
+                if (issue) {
+                    alert(`Viewing details for: ${issue.title}\n\nDescription: ${issue.description}\nReported by: ${issue.user_email}\nAddress: ${issue.address}`);
+                }
+            }
+        });
+    });
+
+  </script>
+</body>
+</html>

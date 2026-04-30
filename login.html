@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CitizenConnect - Login</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    
+    :root {
+      --primary: #4361ee;
+      --primary-dark: #3a56d4;
+      --secondary: #7209b7;
+      --text: #2d3748;
+      --light: #f8f9fa;
+      --gray: #a0aec0;
+      --error: #e53e3e;
+      --success: #38a169;
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .bg-circle {
+      position: absolute;
+      border-radius: 50%;
+      background: linear-gradient(120deg, rgba(114,9,183,0.1) 0%, rgba(67,97,238,0.15) 100%);
+      z-index: -1;
+    }
+    .circle-1 { width: 300px; height: 300px; top: -100px; left: -100px; animation: float 15s infinite ease-in-out; }
+    .circle-2 { width: 200px; height: 200px; bottom: -50px; right: -50px; animation: float 12s infinite ease-in-out reverse; }
+    .circle-3 { width: 150px; height: 150px; top: 50%; right: 20%; animation: float 10s infinite ease-in-out 1s; }
+
+    .login-container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 2.5rem;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 450px;
+      transform: translateY(20px);
+      opacity: 0;
+      animation: slideUp 0.5s forwards 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .login-container::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 6px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 1.8rem;
+    }
+    .logo { text-align: center; margin-bottom: 1.5rem; font-size: 2.5rem; color: var(--primary); }
+
+    .form-group { margin-bottom: 1.5rem; position: relative; }
+    .form-group label { display: block; margin-bottom: 0.5rem; color: var(--text); font-weight: 500; font-size: 0.9rem; }
+
+    .input-with-icon { position: relative; }
+    .input-with-icon i {
+      position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+      color: var(--gray); transition: all 0.3s ease;
+    }
+    .input-with-icon input {
+      width: 100%; padding: 0.8rem 1rem 0.8rem 2.8rem;
+      border: 2px solid #e2e8f0; border-radius: 8px;
+      font-size: 1rem; transition: all 0.3s ease; background: var(--light);
+    }
+    .input-with-icon input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+      outline: none;
+    }
+    .input-with-icon:focus-within i { color: var(--primary); }
+
+    .btn {
+      width: 100%; padding: 1rem;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      color: white; border: none; border-radius: 8px;
+      cursor: pointer; font-size: 1rem; font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 6px rgba(67, 97, 238, 0.3);
+      position: relative; overflow: hidden;
+    }
+    .btn::before {
+      content: ''; position: absolute; top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: all 0.6s ease;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 7px 14px rgba(67, 97, 238, 0.3); }
+    .btn:hover::before { left: 100%; }
+    .btn:active { transform: translateY(0); }
+
+    .admin-btn {
+      background: linear-gradient(90deg, var(--secondary), var(--primary-dark));
+      margin-top: 1rem;
+    }
+
+    .form-options { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; font-size: 0.9rem; }
+    .remember-me { display: flex; align-items: center; }
+    .remember-me input { margin-right: 5px; }
+    .forgot-password { color: var(--primary); text-decoration: none; transition: all 0.3s ease; }
+    .forgot-password:hover { color: var(--secondary); text-decoration: underline; }
+
+    .signup-link { text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--text); }
+    .signup-link a { color: var(--primary); text-decoration: none; font-weight: 600; transition: all 0.3s ease; }
+    .signup-link a:hover { text-decoration: underline; }
+
+    .admin-link { text-align: center; margin-top: 0.5rem; font-size: 0.9rem; color: var(--text); }
+    .admin-link a { color: var(--secondary); text-decoration: none; font-weight: 600; transition: all 0.3s ease; }
+    .admin-link a:hover { color: var(--primary-dark); text-decoration: underline; }
+
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(0deg);} 50% { transform: translateY(-20px) rotate(5deg);} }
+    
+    .error-message { 
+      color: var(--error); 
+      font-size: 0.8rem; 
+      margin-top: 0.5rem; 
+      display: none; 
+      animation: shake 0.3s ease;
+      text-align: left;
+    }
+    @keyframes shake { 0%,100% { transform: translateX(0);} 20%,60% { transform: translateX(-5px);} 40%,80% { transform: translateX(5px);} }
+
+    /* Signup Form Styles */
+    .signup-container {
+      display: none;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 2.5rem;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 450px;
+      position: relative;
+      overflow: hidden;
+    }
+    .signup-container::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 6px;
+      background: linear-gradient(90deg, var(--success), var(--primary));
+    }
+
+    .back-to-login {
+      display: block;
+      text-align: center;
+      margin-top: 1.5rem;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .back-to-login:hover {
+      text-decoration: underline;
+    }
+
+    .toast-notification {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #2d3748;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      z-index: 1000;
+      transition: transform 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      pointer-events: none;
+    }
+    .toast-notification.show {
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast-notification.error { background: #e53e3e; }
+    .toast-notification.success { background: #38a169; }
+
+    @media (max-width: 480px) {
+      .login-container, .signup-container { padding: 2rem 1.5rem; }
+      .form-options { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-circle circle-1"></div>
+  <div class="bg-circle circle-2"></div>
+  <div class="bg-circle circle-3"></div>
+  
+  <!-- Toast notification -->
+  <div id="toastMsg" class="toast-notification"></div>
+
+  <!-- Login Container -->
+  <div class="login-container" id="loginContainer">
+    <div class="logo"><i class="fas fa-users"></i></div>
+    <h2>CitizenConnect</h2>
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="username">Email</label>
+        <div class="input-with-icon">
+          <i class="fas fa-user"></i>
+          <input type="email" id="username" placeholder="Enter your email" required />
+        </div>
+        <div class="error-message" id="username-error">Please enter a valid email</div>
+      </div>
+      
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-with-icon">
+          <i class="fas fa-lock"></i>
+          <input type="password" id="password" placeholder="Enter your password" required />
+        </div>
+        <div class="error-message" id="password-error">Please enter your password</div>
+      </div>
+      
+      <div class="form-options">
+        <div class="remember-me">
+          <input type="checkbox" id="remember" />
+          <label for="remember">Remember me</label>
+        </div>
+        <a href="#" class="forgot-password" id="forgotPasswordBtn">Forgot password?</a>
+      </div>
+      
+      <button type="submit" class="btn">User Login</button>
+      <button type="button" class="btn admin-btn" id="adminLoginBtn">Admin Login</button>
+      
+      <div class="signup-link">
+        Don't have an account? <a href="#" id="showSignup">Sign up</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Signup Container -->
+  <div class="signup-container" id="signupContainer">
+    <div class="logo"><i class="fas fa-user-plus"></i></div>
+    <h2>Create Account</h2>
+    <form id="signupForm">
+      <div class="form-group">
+        <label for="signupName">Full Name</label>
+        <div class="input-with-icon">
+          <i class="fas fa-user"></i>
+          <input type="text" id="signupName" placeholder="Enter your full name" required />
+        </div>
+        <div class="error-message" id="name-error">Please enter your name</div>
+      </div>
+      
+      <div class="form-group">
+        <label for="signupEmail">Email</label>
+        <div class="input-with-icon">
+          <i class="fas fa-envelope"></i>
+          <input type="email" id="signupEmail" placeholder="Enter your email" required />
+        </div>
+        <div class="error-message" id="signup-email-error">Please enter a valid email</div>
+      </div>
+      
+      <div class="form-group">
+        <label for="signupPassword">Password</label>
+        <div class="input-with-icon">
+          <i class="fas fa-lock"></i>
+          <input type="password" id="signupPassword" placeholder="Create a password (min 6 chars)" required />
+        </div>
+        <div class="error-message" id="signup-password-error">Password must be at least 6 characters</div>
+      </div>
+      
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <div class="input-with-icon">
+          <i class="fas fa-lock"></i>
+          <input type="password" id="confirmPassword" placeholder="Confirm your password" required />
+        </div>
+        <div class="error-message" id="confirm-password-error">Passwords do not match</div>
+      </div>
+      
+      <button type="submit" class="btn">Create Account</button>
+      
+      <a href="#" class="back-to-login" id="backToLogin">Back to Login</a>
+    </form>
+  </div>
+
+  <!-- Supabase Library -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+<script>
+  const SUPABASE_URL = "https://aulhxgfmfmglokzctcjb.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF1bGh4Z2ZtZm1nbG9remN0Y2piIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY5NTM5NjUsImV4cCI6MjA5MjUyOTk2NX0.d5J8NHSp4Rkgjkb7_W7dsJeHLGr8nRh8FPuVwPBOzeo";
+
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const loginContainer = document.getElementById('loginContainer');
+  const signupContainer = document.getElementById('signupContainer');
+  const loginForm = document.getElementById('loginForm');
+  const signupForm = document.getElementById('signupForm');
+  const adminLoginBtn = document.getElementById('adminLoginBtn');
+  const showSignup = document.getElementById('showSignup');
+  const backToLogin = document.getElementById('backToLogin');
+  const forgotPasswordBtn = document.getElementById('forgotPasswordBtn');
+
+  function showToast(message, type = 'error') {
+    const toast = document.getElementById('toastMsg');
+    toast.textContent = message;
+    toast.className = `toast-notification ${type} show`;
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  // ✅ SESSION CHECK (fixed)
+  async function checkSession() {
+    const { data: { session } } = await supabase.auth.getSession();
+
+    if (session?.user) {
+      const { data: profile } = await supabase
+        .from('users')
+        .select('role, name')
+        .eq('id', session.user.id)
+        .maybeSingle();
+
+      localStorage.setItem('userName', profile?.name || session.user.email);
+      localStorage.setItem('userRole', profile?.role || 'citizen');
+
+      window.location.href = "dashboard.html";
+    }
+  }
+
+  // ✅ LOGIN FIXED
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const email = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+
+    if (!email || !password) {
+      showToast("Enter email and password");
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      const user = data.user;
+
+      const { data: profile } = await supabase
+        .from('users')
+        .select('role, name')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      localStorage.setItem('userName', profile?.name || email);
+      localStorage.setItem('userRole', profile?.role || 'citizen');
+
+      showToast("Login successful!", "success");
+
+      setTimeout(() => {
+        window.location.href = "dashboard.html";
+      }, 500);
+
+    } catch (err) {
+      if (err.message.includes("Email not confirmed")) {
+        showToast("Verify your email first!");
+      } else {
+        showToast(err.message);
+      }
+    }
+  });
+
+  // ✅ SIGNUP FIXED
+  signupForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById('signupName').value.trim();
+    const email = document.getElementById('signupEmail').value.trim();
+    const password = document.getElementById('signupPassword').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+
+    if (!name || !email || password.length < 6 || password !== confirmPassword) {
+      showToast("Fill all fields correctly");
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: name }
+        }
+      });
+
+      if (error) throw error;
+
+      const user = data.user;
+
+      if (user) {
+        await supabase.from('users').upsert([
+          {
+            id: user.id,
+            email: user.email,
+            name: name,
+            role: 'citizen'
+          }
+        ]);
+      }
+
+      showToast(
+        user
+          ? "Signup successful! You can login."
+          : "Check email to verify account",
+        "success"
+      );
+
+      signupForm.reset();
+      signupContainer.style.display = "none";
+      loginContainer.style.display = "block";
+
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
+
+  // ✅ FORGOT PASSWORD
+  forgotPasswordBtn.addEventListener('click', async (e) => {
+    e.preventDefault();
+
+    const email = document.getElementById('username').value.trim();
+
+    if (!email) {
+      showToast("Enter your email first");
+      return;
+    }
+
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + "/reset-password.html",
+    });
+
+    if (error) {
+      showToast(error.message);
+    } else {
+      showToast("Reset email sent!", "success");
+    }
+  });
+
+  // UI TOGGLE (unchanged)
+  showSignup.addEventListener('click', (e) => {
+  e.preventDefault();
+  window.location.href = "signup.html";
+});
+  backToLogin.addEventListener('click', (e) => {
+    e.preventDefault();
+    signupContainer.style.display = "none";
+    loginContainer.style.display = "block";
+  });
+
+  adminLoginBtn.addEventListener('click', () => {
+    window.location.href = "admin-login.html";
+  });
+
+  checkSession();
+</script>
+</body>
+</html>

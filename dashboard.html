@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CitizenConnect - Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    
+    :root {
+      --primary: #4361ee;
+      --primary-dark: #3a56d4;
+      --secondary: #7209b7;
+      --accent: #06d6a0;
+      --text: #2d3748;
+      --text-light: #718096;
+      --light: #f8f9fa;
+      --gray: #e2e8f0;
+      --white: #ffffff;
+      --header-height: 70px;
+      --sidebar-width: 250px;
+      --border-radius: 12px;
+      --transition: all 0.3s ease;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f5f7fa;
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+    
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: linear-gradient(180deg, var(--primary) 0%, var(--secondary) 100%);
+      color: white;
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      transition: var(--transition);
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+      z-index: 100;
+    }
+    
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .sidebar-header h2 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-left: 10px;
+    }
+    
+    .sidebar-menu {
+      list-style: none;
+      flex-grow: 1;
+    }
+    
+    .sidebar-menu li {
+      margin-bottom: 0.5rem;
+    }
+    
+    .sidebar-menu a {
+      display: flex;
+      align-items: center;
+      padding: 0.8rem 1rem;
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      border-radius: var(--border-radius);
+      transition: var(--transition);
+      cursor: pointer;
+    }
+    
+    .sidebar-menu a:hover, .sidebar-menu a.active {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+    
+    .sidebar-menu i {
+      margin-right: 0.8rem;
+      font-size: 1.1rem;
+      width: 24px;
+      text-align: center;
+    }
+    
+    .sidebar-footer {
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .user-info {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 0.8rem;
+      font-weight: bold;
+    }
+    
+    .user-details {
+      flex-grow: 1;
+    }
+    
+    .user-name {
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+    
+    .user-role {
+      font-size: 0.75rem;
+      opacity: 0.8;
+    }
+    
+    /* Main Content */
+    .main-content {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    
+    header {
+      height: var(--header-height);
+      background-color: var(--white);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 10;
+    }
+    
+    .search-bar {
+      display: flex;
+      align-items: center;
+      background: var(--light);
+      border-radius: 20px;
+      padding: 0.5rem 1rem;
+      width: 300px;
+    }
+    
+    .search-bar input {
+      border: none;
+      background: transparent;
+      outline: none;
+      flex-grow: 1;
+      padding: 0.3rem;
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    .search-bar i {
+      color: var(--text-light);
+      margin-right: 0.5rem;
+    }
+    
+    .municipal-contact {
+      display: flex;
+      align-items: center;
+      color: var(--text-light);
+    }
+
+    .municipal-contact i {
+      margin-right: 0.8rem;
+      color: var(--primary);
+      font-size: 1.1rem;
+    }
+
+    .municipal-contact span {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+    
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    
+    .notification-bell {
+      position: relative;
+      cursor: pointer;
+    }
+    
+    .notification-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background-color: var(--accent);
+      color: white;
+      font-size: 0.7rem;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .dashboard-content {
+      flex-grow: 1;
+      padding: 2rem;
+      overflow-y: auto;
+    }
+    
+    .welcome-banner {
+      background: linear-gradient(120deg, var(--primary), var(--secondary));
+      color: white;
+      border-radius: var(--border-radius);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      animation: fadeIn 0.5s ease;
+    }
+    
+    .welcome-text h2 {
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+    
+    .welcome-text p {
+      opacity: 0.9;
+    }
+    
+    .welcome-action .btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      padding: 0.7rem 1.5rem;
+      border-radius: 30px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+    .welcome-action .btn:hover {
+      background: rgba(255,255,255,0.3);
+      transform: translateY(-2px);
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+      background: var(--white);
+      border-radius: var(--border-radius);
+      padding: 1.5rem;
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.05);
+      transition: var(--transition);
+      animation: slideUp 0.5s ease;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    
+    .stat-title {
+      color: var(--text-light);
+      font-size: 0.9rem;
+    }
+    
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+    
+    .icon-issues { background: var(--primary); }
+    .icon-resolved { background: var(--accent); }
+    .icon-pending { background: #ffd166; }
+    .icon-urgent { background: #ef476f; }
+    
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    
+    .stat-change {
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+    }
+    
+    .positive { color: var(--accent); }
+    .negative { color: #ef476f; }
+    
+    .dashboard-section {
+      margin-bottom: 2rem;
+    }
+    
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+    
+    .view-all {
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    
+    .view-all i {
+      margin-left: 0.3rem;
+      transition: var(--transition);
+    }
+    
+    .view-all:hover i {
+      transform: translateX(3px);
+    }
+    
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    
+    .option-card {
+      background: var(--white);
+      border-radius: var(--border-radius);
+      padding: 1.5rem;
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.05);
+      transition: var(--transition);
+      cursor: pointer;
+      animation: fadeIn 0.5s ease;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    
+    .option-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .option-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      background: rgba(67, 97, 238, 0.1);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    
+    .option-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    
+    .option-desc {
+      color: var(--text-light);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+      flex-grow: 1;
+    }
+    
+    .option-arrow {
+      color: var(--primary);
+      font-size: 1.2rem;
+      align-self: flex-end;
+      transition: var(--transition);
+    }
+    
+    .option-card:hover .option-arrow {
+      transform: translateX(5px);
+    }
+    
+    .news-feed {
+      background: var(--white);
+      border-radius: var(--border-radius);
+      padding: 1.5rem;
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.05);
+    }
+    
+    .news-item {
+      display: flex;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--gray);
+    }
+    
+    .news-item:last-child {
+      border-bottom: none;
+    }
+    
+    .news-date {
+      min-width: 70px;
+      font-size: 0.8rem;
+      color: var(--text-light);
+    }
+    
+    .news-content {
+      flex-grow: 1;
+    }
+    
+    .news-title {
+      font-weight: 500;
+      margin-bottom: 0.3rem;
+    }
+    
+    .news-desc {
+      font-size: 0.9rem;
+      color: var(--text-light);
+    }
+
+    /* Toast */
+    .toast-notification {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #2d3748;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      z-index: 1000;
+      transition: transform 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      pointer-events: none;
+    }
+    .toast-notification.show {
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast-notification.error { background: #e53e3e; }
+    .toast-notification.success { background: #38a169; }
+
+    /* Skeleton loading */
+    .skeleton {
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: loading 1.5s infinite;
+      border-radius: 4px;
+      color: transparent !important;
+      user-select: none;
+    }
+    .skeleton-text { height: 1em; width: 80%; }
+    .skeleton-title { height: 1.2em; width: 60%; margin-bottom: 0.5rem; }
+
+    @keyframes loading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    
+    @media (max-width: 992px) {
+      .sidebar { width: 70px; padding: 1rem 0.5rem; }
+      .sidebar-header h2, .sidebar-menu span, .user-details { display: none; }
+      .sidebar-menu i { margin-right: 0; }
+      .sidebar-menu a { justify-content: center; padding: 0.8rem; }
+      .user-info { justify-content: center; }
+      .search-bar { width: 200px; }
+    }
+    
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; flex-direction: row; padding: 0.5rem 1rem; align-items: center; }
+      .sidebar-header { margin-bottom: 0; border-bottom: none; margin-right: 1rem; }
+      .sidebar-menu { display: flex; flex-grow: 1; overflow-x: auto; }
+      .sidebar-menu li { margin-bottom: 0; margin-right: 0.5rem; }
+      .sidebar-footer { display: none; }
+      .dashboard-content { padding: 1rem; }
+      .stats-grid, .options-grid { grid-template-columns: 1fr; }
+      .search-bar, .municipal-contact { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toastMsg" class="toast-notification"></div>
+  
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fas fa-users fa-2x"></i>
+      <h2>CitizenConnect</h2>
+    </div>
+    
+    <ul class="sidebar-menu">
+      <li><a href="#" class="active" data-page="dashboard"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
+      <li><a href="#" data-page="report"><i class="fas fa-plus-circle"></i> <span>Report Issue</span></a></li>
+      <li><a href="#" data-page="view"><i class="fas fa-list"></i> <span>View Issues</span></a></li>
+      <li><a href="#" data-page="resolve"><i class="fas fa-check-circle"></i> <span>Resolve Issues</span></a></li>
+      <li><a href="#" data-page="profile"><i class="fas fa-user"></i> <span>Profile</span></a></li>
+      <li><a href="#" id="logout-link"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+    </ul>
+    
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="sidebar-avatar">JD</div>
+        <div class="user-details">
+          <div class="user-name" id="sidebar-username">John Doe</div>
+          <div class="user-role" id="sidebar-role">Citizen</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <header>
+      <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Search issues...">
+      </div>
+      <div class="municipal-contact">
+        <i class="fas fa-phone-alt"></i>
+        <span>Helpdesk: 1800-123-4567</span>
+      </div>
+      <div class="header-actions">
+        <div class="notification-bell">
+          <i class="fas fa-bell"></i>
+          <span class="notification-badge" id="notification-count">0</span>
+        </div>
+        <div class="user-avatar" id="header-avatar">JD</div>
+      </div>
+    </header>
+
+    <div class="dashboard-content" id="dashboardContent">
+      <!-- Dynamic content will be loaded here -->
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Supabase Configuration
+    const SUPABASE_URL = "https://aulhxgfmfmglokzctcjb.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF1bGh4Z2ZtZm1nbG9remN0Y2piIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY5NTM5NjUsImV4cCI6MjA5MjUyOTk2NX0.d5J8NHSp4Rkgjkb7_W7dsJeHLGr8nRh8FPuVwPBOzeo";
+    
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    
+    let currentUser = null;
+    let userProfile = null;
+
+    function showToast(message, type = 'error') {
+      const toast = document.getElementById('toastMsg');
+      toast.textContent = message;
+      toast.classList.add('show');
+      toast.className = `toast-notification ${type} show`;
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function formatDate(timestamp) {
+      if (!timestamp) return 'Unknown';
+      const date = new Date(timestamp);
+      const today = new Date();
+      const yesterday = new Date(today);
+      yesterday.setDate(yesterday.getDate() - 1);
+      if (date.toDateString() === today.toDateString()) return "Today";
+      if (date.toDateString() === yesterday.toDateString()) return "Yesterday";
+      return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    async function loadDashboardStats() {
+      if (!currentUser) return;
+      const { data: allIssues, error } = await supabase
+        .from('issues')
+        .select('status, priority', { count: 'exact', head: false });
+      
+      if (error) {
+        console.error("Stats error:", error);
+        return { total: 0, resolved: 0, pending: 0, urgent: 0 };
+      }
+      
+      const total = allIssues?.length || 0;
+      const resolved = allIssues?.filter(i => i.status === 'Resolved').length || 0;
+      const pending = allIssues?.filter(i => i.status === 'Pending' || i.status === 'In Progress').length || 0;
+      const urgent = allIssues?.filter(i => i.priority === 'Urgent').length || 0;
+      return { total, resolved, pending, urgent };
+    }
+
+    async function loadRecentActivity() {
+      const { data, error } = await supabase
+        .from('issues')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(3);
+      
+      if (error) {
+        console.error("Recent activity error:", error);
+        return [];
+      }
+      return data || [];
+    }
+
+    async function loadNotificationCount() {
+      if (!currentUser) return 0;
+      const { count, error } = await supabase
+        .from('issues')
+        .select('*', { count: 'exact', head: true })
+        .eq('status', 'Pending');
+      return error ? 0 : (count || 0);
+    }
+
+    async function renderDashboard() {
+      const container = document.getElementById('dashboardContent');
+      container.innerHTML = `
+        <div class="welcome-banner">
+          <div class="welcome-text">
+            <h2 id="welcome-message">Welcome back, Loading...</h2>
+            <p id="welcome-subtitle">Loading your dashboard...</p>
+          </div>
+          <div class="welcome-action">
+            <button class="btn" id="viewIssuesBtn">View Issues</button>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-header"><div class="stat-title">Reported Issues</div><div class="stat-icon icon-issues"><i class="fas fa-exclamation-circle"></i></div></div><div class="stat-value" id="total-count">-</div></div>
+          <div class="stat-card"><div class="stat-header"><div class="stat-title">Resolved Issues</div><div class="stat-icon icon-resolved"><i class="fas fa-check-circle"></i></div></div><div class="stat-value" id="resolved-count">-</div></div>
+          <div class="stat-card"><div class="stat-header"><div class="stat-title">Pending Issues</div><div class="stat-icon icon-pending"><i class="fas fa-clock"></i></div></div><div class="stat-value" id="pending-count">-</div></div>
+          <div class="stat-card"><div class="stat-header"><div class="stat-title">Urgent Issues</div><div class="stat-icon icon-urgent"><i class="fas fa-exclamation-triangle"></i></div></div><div class="stat-value" id="urgent-count">-</div></div>
+        </div>
+        <div class="dashboard-section">
+          <div class="section-header"><h3 class="section-title">Quick Actions</h3><a class="view-all" id="viewAllActions">View All <i class="fas fa-chevron-right"></i></a></div>
+          <div class="options-grid">
+            <div class="option-card" id="reportOption"><div class="option-icon"><i class="fas fa-plus"></i></div><h3 class="option-title">Report an Issue</h3><p class="option-desc">Submit a new issue or complaint to your local authorities</p><div class="option-arrow"><i class="fas fa-arrow-right"></i></div></div>
+            <div class="option-card" id="viewOption"><div class="option-icon"><i class="fas fa-list"></i></div><h3 class="option-title">View Reported Issues</h3><p class="option-desc">Check the status of your previously reported issues</p><div class="option-arrow"><i class="fas fa-arrow-right"></i></div></div>
+            <div class="option-card" id="resolveOption"><div class="option-icon"><i class="fas fa-check-circle"></i></div><h3 class="option-title">Resolve Issues</h3><p class="option-desc">Help resolve community issues by providing input</p><div class="option-arrow"><i class="fas fa-arrow-right"></i></div></div>
+          </div>
+        </div>
+        <div class="dashboard-section">
+          <div class="section-header"><h3 class="section-title">Recent Activity</h3><a class="view-all" id="viewAllRecent">View All <i class="fas fa-chevron-right"></i></a></div>
+          <div class="news-feed" id="newsFeed"></div>
+        </div>
+      `;
+
+      // Load stats
+      const stats = await loadDashboardStats();
+      document.getElementById('total-count').textContent = stats.total;
+      document.getElementById('resolved-count').textContent = stats.resolved;
+      document.getElementById('pending-count').textContent = stats.pending;
+      document.getElementById('urgent-count').textContent = stats.urgent;
+      
+      // Update welcome subtitle
+      const pendingCount = stats.pending;
+      document.getElementById('welcome-subtitle').textContent = `You have ${pendingCount} unresolved issue${pendingCount !== 1 ? 's' : ''}.`;
+      
+      // Load recent activity
+      const recent = await loadRecentActivity();
+      const newsFeed = document.getElementById('newsFeed');
+      if (recent.length === 0) {
+        newsFeed.innerHTML = '<p>No recent activity.</p>';
+      } else {
+        newsFeed.innerHTML = recent.map(issue => `
+          <div class="news-item">
+            <div class="news-date">${formatDate(issue.created_at)}</div>
+            <div class="news-content">
+              <div class="news-title">New issue reported: "${issue.title || 'Untitled'}"</div>
+              <div class="news-desc">Status: ${issue.status || 'Pending'} | Priority: ${issue.priority || 'Normal'}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+      
+      // Update notification badge
+      const notifCount = await loadNotificationCount();
+      document.getElementById('notification-count').textContent = notifCount;
+      
+      // Attach event listeners
+      document.getElementById('viewIssuesBtn')?.addEventListener('click', () => navigateTo('view'));
+      document.getElementById('reportOption')?.addEventListener('click', () => navigateTo('report'));
+      document.getElementById('viewOption')?.addEventListener('click', () => navigateTo('view'));
+      document.getElementById('resolveOption')?.addEventListener('click', () => navigateTo('resolve'));
+      document.getElementById('viewAllActions')?.addEventListener('click', () => navigateTo('view'));
+      document.getElementById('viewAllRecent')?.addEventListener('click', () => navigateTo('view'));
+    }
+
+    function navigateTo(page) {
+      // For demo, show alert with navigation info
+      // In a full implementation, you would redirect to actual pages
+      showToast(`Navigating to ${page} page... (Feature coming soon)`, 'success');
+      console.log(`Navigate to: ${page}`);
+      // Uncomment below when actual pages exist:
+      // window.location.href = `${page}.html`;
+    }
+
+    async function updateUserUI() {
+      if (!currentUser || !userProfile) return;
+      const name = userProfile.full_name || currentUser.email?.split('@')[0] || 'Citizen';
+      const initials = name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+      document.getElementById('sidebar-username').textContent = name;
+      document.getElementById('sidebar-role').textContent = userProfile.role || 'Citizen';
+      document.getElementById('sidebar-avatar').textContent = initials;
+      document.getElementById('header-avatar').textContent = initials;
+      const welcomeMsg = document.getElementById('welcome-message');
+      if (welcomeMsg) welcomeMsg.textContent = `Welcome back, ${name.split(' ')[0]}!`;
+    }
+
+    async function checkSessionAndLoad() {
+      const { data: { session }, error } = await supabase.auth.getSession();
+      if (error) {
+        console.error("Session error:", error);
+        window.location.href = "login.html";
+        return;
+      }
+      if (!session) {
+        window.location.href = "login.html";
+        return;
+      }
+      currentUser = session.user;
+      
+      // Fetch profile from profiles table
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', currentUser.id)
+        .single();
+      
+      if (profileError && profileError.code !== 'PGRST116') {
+        console.warn("Profile fetch warning:", profileError);
+      }
+      
+      if (profile) {
+        userProfile = profile;
+      } else {
+        // Create default profile if not exists
+        userProfile = { full_name: currentUser.email?.split('@')[0], role: 'citizen' };
+        await supabase.from('profiles').insert([{ id: currentUser.id, email: currentUser.email, full_name: userProfile.full_name, role: 'citizen' }]);
+      }
+      
+      await updateUserUI();
+      await renderDashboard();
+    }
+
+    // Setup logout
+    document.getElementById('logout-link')?.addEventListener('click', async (e) => {
+      e.preventDefault();
+      await supabase.auth.signOut();
+      window.location.href = "login.html";
+    });
+
+    // Listen for auth state changes
+    supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') {
+        window.location.href = "login.html";
+      } else if (event === 'SIGNED_IN' && session) {
+        currentUser = session.user;
+        checkSessionAndLoad();
+      }
+    });
+
+    // Initialize
+    checkSessionAndLoad();
+
+    // Search functionality (simple demo)
+    document.querySelector('.search-bar input')?.addEventListener('input', async (e) => {
+      const searchTerm = e.target.value.toLowerCase();
+      if (!searchTerm) {
+        await renderDashboard();
+        return;
+      }
+      const { data, error } = await supabase
+        .from('issues')
+        .select('*')
+        .ilike('title', `%${searchTerm}%`)
+        .limit(3);
+      if (!error && data) {
+        const newsFeed = document.getElementById('newsFeed');
+        if (newsFeed) {
+          if (data.length === 0) newsFeed.innerHTML = '<p>No matching issues found.</p>';
+          else {
+            newsFeed.innerHTML = data.map(issue => `
+              <div class="news-item">
+                <div class="news-date">${formatDate(issue.created_at)}</div>
+                <div class="news-content">
+                  <div class="news-title">${issue.title}</div>
+                  <div class="news-desc">Status: ${issue.status || 'Pending'} | Priority: ${issue.priority || 'Normal'}</div>
+                </div>
+              </div>
+            `).join('');
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
