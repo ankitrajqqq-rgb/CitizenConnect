@@ -2,701 +2,517 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CitizenConnect - Admin Dashboard</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CitizenConnect — Municipal Authority & Administrator Console</title>
+  <meta name="description" content="Municipal grievance management console. Review incoming reports, update official statuses, inspect evidence, and manage authority routing." />
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
-    
-    :root {
-      --primary: #4361ee;
-      --primary-dark: #3a56d4;
-      --secondary: #7209b7;
-      --text: #2d3748;
-      --light: #f8f9fa;
-      --gray: #a0aec0;
-      --error: #e53e3e;
-      --success: #38a169;
-      --warning: #ed8936;
-    }
-    
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    
-    body {
-      font-family: 'Poppins', sans-serif;
-      background: #f5f7fa;
-      color: var(--text);
-    }
-
-    .header {
-      background: white;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-      padding: 1rem 2rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .logo { display: flex; align-items: center; }
-    .logo i { color: var(--secondary); font-size: 1.8rem; margin-right: 0.5rem; }
-    .logo h1 { font-size: 1.5rem; font-weight: 600; }
-
-    .user-info { display: flex; align-items: center; gap: 1rem; }
-    .user-info span { font-weight: 500; }
-    .logout-btn { 
-      background: var(--secondary); 
-      color: white; 
-      border: none; 
-      padding: 0.5rem 1rem; 
-      border-radius: 5px; 
-      cursor: pointer; 
-      font-size: 0.9rem;
-      transition: all 0.3s ease;
-    }
-    .logout-btn:hover { background: var(--primary-dark); }
-
-    .container {
+    .admin-layout {
       display: flex;
       min-height: calc(100vh - 70px);
     }
-
-    .sidebar {
+    .admin-sidebar {
       width: 250px;
-      background: white;
-      box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
-      padding: 2rem 0;
-    }
-
-    .nav-item {
-      padding: 1rem 2rem;
-      display: flex;
-      align-items: center;
-      cursor: pointer;
-      transition: all 0.3s ease;
-    }
-    .nav-item.active { 
-      background: rgba(67, 97, 238, 0.1); 
-      border-left: 4px solid var(--primary);
-      color: var(--primary);
-    }
-    .nav-item:hover { background: rgba(67, 97, 238, 0.05); }
-    .nav-item i { margin-right: 0.8rem; font-size: 1.2rem; }
-
-    .main-content {
-      flex: 1;
-      padding: 2rem;
-    }
-
-    .dashboard-title {
-      margin-bottom: 2rem;
-      font-size: 1.8rem;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .stats-container {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 1.5rem;
-      margin-bottom: 2rem;
-    }
-
-    .stat-card {
-      background: white;
-      border-radius: 10px;
-      padding: 1.5rem;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      background: #fff;
+      border-right: 1px solid var(--border-color);
+      padding: 1.5rem 1rem;
       display: flex;
       flex-direction: column;
     }
-    .stat-card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1rem;
-    }
-    .stat-card-title {
-      font-size: 1rem;
-      color: var(--gray);
-    }
-    .stat-card-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
+    .admin-nav-item {
       display: flex;
       align-items: center;
-      justify-content: center;
-      color: white;
-    }
-    .icon-primary { background: var(--primary); }
-    .icon-secondary { background: var(--secondary); }
-    .icon-success { background: var(--success); }
-    .icon-warning { background: var(--warning); }
-    .stat-card-value {
-      font-size: 2rem;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      color: var(--text-muted);
+      border-radius: var(--radius-md);
       font-weight: 600;
-    }
-    .stat-card-change {
-      font-size: 0.8rem;
-      margin-top: 0.5rem;
-    }
-    .positive { color: var(--success); }
-    .negative { color: var(--error); }
-
-    .issues-table {
-      background: white;
-      border-radius: 10px;
-      padding: 1.5rem;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-      overflow: hidden;
-    }
-    .table-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.5rem;
-    }
-    .table-title {
-      font-size: 1.2rem;
-      font-weight: 600;
-    }
-    .search-box {
-      display: flex;
-      align-items: center;
-      background: var(--light);
-      border-radius: 5px;
-      padding: 0.5rem 1rem;
-    }
-    .search-box input {
-      border: none;
-      background: transparent;
-      outline: none;
-      margin-left: 0.5rem;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-    th, td {
-      padding: 1rem;
-      text-align: left;
-      border-bottom: 1px solid #e2e8f0;
-    }
-    th {
-      font-weight: 600;
-      color: var(--gray);
       font-size: 0.9rem;
-    }
-    .status {
-      padding: 0.3rem 0.8rem;
-      border-radius: 20px;
-      font-size: 0.8rem;
-      font-weight: 500;
-    }
-    .status-pending { background: #fefcbf; color: #744210; }
-    .status-in-progress { background: #bee3f8; color: #2c5282; }
-    .status-resolved { background: #c6f6d5; color: #22543d; }
-    .action-btn {
-      background: var(--primary);
-      color: white;
-      border: none;
-      padding: 0.5rem 1rem;
-      border-radius: 5px;
       cursor: pointer;
-      font-size: 0.8rem;
-      transition: all 0.3s ease;
+      margin-bottom: 0.35rem;
+      text-decoration: none;
+      transition: all var(--transition-fast);
     }
-    .action-btn:hover { background: var(--primary-dark); }
-
-    .modal {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.5);
-      z-index: 1000;
-      align-items: center;
-      justify-content: center;
+    .admin-nav-item:hover, .admin-nav-item.active {
+      color: var(--primary);
+      background: var(--primary-light);
     }
-    .modal-content {
-      background: white;
-      border-radius: 10px;
-      padding: 2rem;
-      width: 600px;
-      max-width: 90%;
-      max-height: 90vh;
+    .admin-content {
+      flex: 1;
+      padding: 2.5rem;
+      background: var(--bg-body);
       overflow-y: auto;
     }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.5rem;
-    }
-    .modal-title {
-      font-size: 1.2rem;
-      font-weight: 600;
-    }
-    .close-modal {
-      background: none;
-      border: none;
-      font-size: 1.5rem;
-      cursor: pointer;
-      color: var(--gray);
-    }
-    .form-group { margin-bottom: 1.5rem; }
-    .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
-    .form-group select, .form-group textarea, .form-group input {
-      width: 100%;
-      padding: 0.8rem;
-      border: 2px solid #e2e8f0;
-      border-radius: 5px;
-      font-family: 'Poppins', sans-serif;
-    }
-    .form-group textarea { min-height: 100px; resize: vertical; }
-    .form-group input:disabled {
-      background-color: #f1f1f1;
-      cursor: not-allowed;
-    }
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 1rem;
-    }
-    .cancel-btn {
-      background: var(--gray);
-      color: white;
-      border: none;
-      padding: 0.8rem 1.5rem;
-      border-radius: 5px;
-      cursor: pointer;
-    }
-    .save-btn {
-      background: var(--primary);
-      color: white;
-      border: none;
-      padding: 0.8rem 1.5rem;
-      border-radius: 5px;
-      cursor: pointer;
-    }
-
-    .issue-details {
-      background: #f8f9fa;
-      padding: 1rem;
-      border-radius: 8px;
-      margin-bottom: 1.5rem;
-    }
-    .detail-row {
-      display: flex;
-      margin-bottom: 0.5rem;
-    }
-    .detail-label {
-      font-weight: 600;
-      min-width: 120px;
-    }
-
-    .map-container {
-      height: 200px;
-      background: #e2e8f0;
-      border-radius: 8px;
-      margin-bottom: 1.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--gray);
-    }
-
-    @media (max-width: 768px) {
-      .container { flex-direction: column; }
-      .sidebar { width: 100%; }
-      .stats-container { grid-template-columns: 1fr; }
-      .table-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
-      .detail-row { flex-direction: column; margin-bottom: 1rem; }
-      .detail-label { margin-bottom: 0.25rem; }
+    @media (max-width: 900px) {
+      .admin-layout { flex-direction: column; }
+      .admin-sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border-color); }
     }
   </style>
 </head>
 <body>
-  <div class="header">
-    <div class="logo">
-      <i class="fas fa-users"></i>
-      <h1>CitizenConnect <span style="color: var(--secondary);">Admin</span></h1>
-    </div>
-    <div class="user-info">
-      <span id="adminName">Admin User</span>
-      <button class="logout-btn" id="logoutBtn">Logout</button>
-    </div>
-  </div>
 
-  <div class="container">
-    <div class="sidebar">
-      <div class="nav-item active">
-        <i class="fas fa-chart-line"></i>
-        <span>Dashboard</span>
-      </div>
-      <div class="nav-item">
-        <i class="fas fa-exclamation-circle"></i>
-        <span>Issue Management</span>
-      </div>
-    </div>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="nav-container">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-icon" style="background: var(--secondary);"><i class="fas fa-shield-halved"></i></div>
+        <span>CitizenConnect</span>
+        <span class="brand-badge" style="background: #e0f2fe; color: #0369a1;">Admin Console</span>
+      </a>
 
-    <div class="main-content">
-      <h2 class="dashboard-title">Reported Issues</h2>
-      
-      <div class="stats-container">
-        <div class="stat-card">
-          <div class="stat-card-header">
-            <div class="stat-card-title">Pending Issues</div>
-            <div class="stat-card-icon icon-warning"><i class="fas fa-clock"></i></div>
-          </div>
-          <div class="stat-card-value" id="pendingCount">0</div>
-        </div>
-        
-        <div class="stat-card">
-          <div class="stat-card-header">
-            <div class="stat-card-title">In Progress</div>
-            <div class="stat-card-icon icon-primary"><i class="fas fa-tasks"></i></div>
-          </div>
-          <div class="stat-card-value" id="progressCount">0</div>
-        </div>
-        
-        <div class="stat-card">
-          <div class="stat-card-header">
-            <div class="stat-card-title">Resolved Issues</div>
-            <div class="stat-card-icon icon-success"><i class="fas fa-check-circle"></i></div>
-          </div>
-          <div class="stat-card-value" id="resolvedCount">0</div>
-        </div>
-        
-        <div class="stat-card">
-          <div class="stat-card-header">
-            <div class="stat-card-title">Total Issues</div>
-            <div class="stat-card-icon icon-secondary"><i class="fas fa-clipboard-list"></i></div>
-          </div>
-          <div class="stat-card-value" id="totalIssuesCount">0</div>
-        </div>
-      </div>
-      
-      <div class="issues-table">
-        <div class="table-header">
-          <div class="table-title">All Reported Issues</div>
-          <div class="search-box">
-            <i class="fas fa-search"></i>
-            <input type="text" id="searchInput" placeholder="Search issues...">
-          </div>
-        </div>
-        
-        <table>
-          <thead>
-            <tr>
-              <th>Issue ID</th>
-              <th>Category</th>
-              <th>Description</th>
-              <th>Location</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="issuesTableBody">
-            <!-- Issues will be populated here -->
-          </tbody>
-        </table>
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <span id="officerBadge" style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);">
+          <i class="fas fa-user-tie"></i> Officer Console
+        </span>
+        <button id="adminLogoutBtn" class="btn btn-outline btn-sm">
+          <i class="fas fa-sign-out-alt"></i> Log Out
+        </button>
       </div>
     </div>
+  </header>
+
+  <div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div style="margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-light);">
+        <strong style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-subtle); letter-spacing: 0.5px;">Navigation</strong>
+      </div>
+      <a class="admin-nav-item active" id="navIssuesTab">
+        <i class="fas fa-inbox"></i> Incoming Complaints
+      </a>
+      <a class="admin-nav-item" id="navAuthoritiesTab">
+        <i class="fas fa-building-columns"></i> Authority Directory
+      </a>
+      <a href="public-explorer.html" class="admin-nav-item">
+        <i class="fas fa-map"></i> Public Map
+      </a>
+      <a href="help.html" class="admin-nav-item">
+        <i class="fas fa-circle-question"></i> Help & Guides
+      </a>
+
+      <div style="margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--border-light); font-size: 0.75rem; color: var(--text-subtle);">
+        Protected by Supabase Row Level Security (RLS).
+      </div>
+    </aside>
+
+    <!-- Content Area -->
+    <main class="admin-content">
+      
+      <!-- VIEW 1: COMPLAINTS MANAGEMENT -->
+      <section id="viewComplaints">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+          <div>
+            <h2 style="font-size: 1.85rem;">Civic Grievance Management</h2>
+            <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 0.2rem;">Review incoming reports, inspect evidence, update official resolution status, and add notes.</p>
+          </div>
+          <button id="btnRefreshReports" class="btn btn-outline btn-sm">
+            <i class="fas fa-rotate"></i> Refresh Feed
+          </button>
+        </div>
+
+        <!-- Metric Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+          <div class="card" style="padding: 1.25rem;">
+            <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Total Received</span>
+            <div style="font-size: 2rem; font-weight: 800; color: var(--primary); margin-top: 0.35rem;" id="adminStatTotal">0</div>
+          </div>
+          <div class="card" style="padding: 1.25rem;">
+            <span style="font-size: 0.8rem; font-weight: 700; color: var(--warning); text-transform: uppercase;">Pending / New</span>
+            <div style="font-size: 2rem; font-weight: 800; color: var(--warning); margin-top: 0.35rem;" id="adminStatPending">0</div>
+          </div>
+          <div class="card" style="padding: 1.25rem;">
+            <span style="font-size: 0.8rem; font-weight: 700; color: #0284c7; text-transform: uppercase;">In Progress</span>
+            <div style="font-size: 2rem; font-weight: 800; color: #0284c7; margin-top: 0.35rem;" id="adminStatProgress">0</div>
+          </div>
+          <div class="card" style="padding: 1.25rem;">
+            <span style="font-size: 0.8rem; font-weight: 700; color: var(--success); text-transform: uppercase;">Resolved</span>
+            <div style="font-size: 2rem; font-weight: 800; color: var(--success); margin-top: 0.35rem;" id="adminStatResolved">0</div>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="card" style="padding: 1rem; margin-bottom: 1.5rem;">
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <div style="flex: 2; min-width: 220px;">
+              <input type="text" id="adminSearch" class="form-control" placeholder="Search by Ref ID, Title, City, or PIN..." />
+            </div>
+            <div style="flex: 1; min-width: 150px;">
+              <select id="adminStatusFilter" class="form-control form-select">
+                <option value="all">All Statuses</option>
+                <option value="submitted">Submitted</option>
+                <option value="acknowledged">Acknowledged</option>
+                <option value="in-progress">In Progress</option>
+                <option value="resolved">Resolved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+            <div style="flex: 1; min-width: 150px;">
+              <select id="adminCategoryFilter" class="form-control form-select">
+                <option value="all">All Categories</option>
+                <option value="roads">Roads & Potholes</option>
+                <option value="garbage">Garbage & Sanitation</option>
+                <option value="water_supply">Water Supply</option>
+                <option value="drainage">Drainage & Sewage</option>
+                <option value="streetlights">Streetlights</option>
+                <option value="electricity">Electricity</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Issues Table -->
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Reference ID</th>
+                <th>Category</th>
+                <th>Headline</th>
+                <th>Location & PIN</th>
+                <th>Status</th>
+                <th>Submitted On</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminIssuesTableBody">
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 3rem;">
+                  <i class="fas fa-spinner fa-spin"></i> Loading complaints...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VIEW 2: AUTHORITIES DIRECTORY -->
+      <section id="viewAuthorities" style="display: none;">
+        <div style="margin-bottom: 2rem;">
+          <h2 style="font-size: 1.85rem;">Municipal Authority Directory</h2>
+          <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 0.2rem;">Official government bodies indexed for intelligent routing, complaint dispatch, and escalation.</p>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Authority Name</th>
+                <th>Department</th>
+                <th>Jurisdiction</th>
+                <th>Supported PIN Prefixes</th>
+                <th>Status</th>
+                <th>Helpline</th>
+                <th>Official Portal</th>
+              </tr>
+            </thead>
+            <tbody id="adminAuthoritiesTableBody">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
   </div>
 
   <!-- Status Update Modal -->
-  <div class="modal" id="statusModal">
-    <div class="modal-content">
+  <div class="modal-overlay" id="statusUpdateModal">
+    <div class="modal" style="max-width: 600px;">
       <div class="modal-header">
-        <div class="modal-title">Update Issue Status</div>
-        <button class="close-modal" id="closeModal">&times;</button>
+        <h3 class="modal-title" style="font-size: 1.25rem;">Update Complaint Redressal Status</h3>
+        <button class="btn-close" id="btnCloseModal">&times;</button>
       </div>
-      
-      <div class="issue-details" id="issueDetails">
-        <!-- Issue details will be populated here -->
+      <div class="modal-body">
+        <div id="modalReportSummary" style="background: var(--bg-surface); padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1.25rem;">
+          <!-- Loaded dynamically -->
+        </div>
+
+        <form id="formUpdateStatus">
+          <input type="hidden" id="modalReportId" />
+
+          <div class="form-group">
+            <label class="form-label" for="modalNewStatus">New Official Status <span class="required">*</span></label>
+            <select id="modalNewStatus" class="form-control form-select" required>
+              <option value="submitted">Submitted (Awaiting review)</option>
+              <option value="acknowledged">Acknowledged by Department</option>
+              <option value="in-progress">In Progress (Work order issued)</option>
+              <option value="resolved">Resolved (Remediation completed)</option>
+              <option value="rejected">Rejected (Not municipal jurisdiction / Invalid)</option>
+              <option value="closed">Closed</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="modalAdminNotes">Official Department Notes / Explanation</label>
+            <textarea id="modalAdminNotes" class="form-control" rows="3" placeholder="e.g., Road repair team dispatched under Work Order #402. Expected completion in 48 hours."></textarea>
+            <div class="form-hint">Visible to the citizen on their complaint tracking timeline.</div>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+            <button type="button" class="btn btn-outline" id="btnCancelStatus">Cancel</button>
+            <button type="submit" id="btnSaveStatus" class="btn btn-primary">
+              <i class="fas fa-check"></i> Save & Log Status Transition
+            </button>
+          </div>
+        </form>
       </div>
-      
-      <div class="map-container" id="issueMap">
-        <i class="fas fa-map-marker-alt"></i>
-        <span>Issue location map will be displayed here</span>
-      </div>
-      
-      <form id="statusForm">
-        <input type="hidden" id="issueId">
-        
-        <div class="form-group">
-          <label for="status">Status</label>
-          <select id="status" required>
-            <option value="pending">Pending</option>
-            <option value="in-progress">In Progress</option>
-            <option value="resolved">Resolved</option>
-          </select>
-        </div>
-        
-        <div class="form-group">
-          <label for="adminNotes">Admin Notes</label>
-          <textarea id="adminNotes" placeholder="Add any notes or updates about this issue"></textarea>
-        </div>
-        
-        <div class="modal-actions">
-          <button type="button" class="cancel-btn" id="cancelUpdate">Cancel</button>
-          <button type="submit" class="save-btn">Update Status</button>
-        </div>
-      </form>
     </div>
   </div>
 
-  <!-- Supabase Scripts -->
-  <script type="module">
-    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/routing.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
 
-    const supabaseUrl = "https://aulhxgfmfmglokzctcjb.supabase.co";
-    const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF1bGh4Z2ZtZm1nbG9remN0Y2piIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY5NTM5NjUsImV4cCI6MjA5MjUyOTk2NX0.d5J8NHSp4Rkgjkb7_W7dsJeHLGr8nRh8FPuVwPBOzeo";
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      // 1. Strict Server Role Verification
+      const isAuthed = await Auth.requireAuth(['admin', 'authority'], 'admin-login.html');
+      if (!isAuthed) return;
 
-    const supabase = createClient(supabaseUrl, supabaseKey);
-
-    // DOM Elements
-    const logoutBtn = document.getElementById('logoutBtn');
-    const statusModal = document.getElementById('statusModal');
-    const closeModal = document.getElementById('closeModal');
-    const cancelUpdate = document.getElementById('cancelUpdate');
-    const statusForm = document.getElementById('statusForm');
-    const issuesTableBody = document.getElementById('issuesTableBody');
-    const searchInput = document.getElementById('searchInput');
-    const issueDetails = document.getElementById('issueDetails');
-
-    // Statistics elements
-    const pendingCount = document.getElementById('pendingCount');
-    const progressCount = document.getElementById('progressCount');
-    const resolvedCount = document.getElementById('resolvedCount');
-    const totalIssuesCount = document.getElementById('totalIssuesCount');
-
-    // Check if user is admin
-    const userRole = localStorage.getItem("userRole");
-    if (userRole !== "admin") {
-      alert("You don't have permission to access this page.");
-      window.location.href = "index.html";
-    }
-
-    // Set admin name
-    const adminName = localStorage.getItem("userName");
-    if (adminName) {
-      document.getElementById('adminName').textContent = adminName;
-    }
-
-    // Logout button
-    logoutBtn.addEventListener('click', function() {
-      supabase.auth.signOut().then(() => {
-        localStorage.removeItem("userName");
-        localStorage.removeItem("userRole");
-        localStorage.removeItem("userId");
-        window.location.href = "index.html";
-      }).catch((error) => {
-        alert("Logout failed: " + error.message);
-      });
-    });
-
-    // Close modal buttons
-    closeModal.addEventListener('click', hideModal);
-    cancelUpdate.addEventListener('click', hideModal);
-
-    // Status form submission
-    statusForm.addEventListener('submit', async function(e) {
-      e.preventDefault();
-      const issueId = document.getElementById('issueId').value;
-      const status = document.getElementById('status').value;
-      const adminNotes = document.getElementById('adminNotes').value;
-      
-      try {
-        const { error } = await supabase
-          .from('issues')
-          .update({ 
-            status: status,
-            admin_notes: adminNotes,
-            updated_at: new Date().toISOString()
-          })
-          .eq('id', issueId);
-        
-        if (error) throw error;
-        
-        alert("Issue status updated successfully!");
-        hideModal();
-        loadIssues();
-      } catch (error) {
-        alert("Error updating issue: " + error.message);
-      }
-    });
-
-    // Function to hide modal
-    function hideModal() {
-      statusModal.style.display = "none";
-      statusForm.reset();
-    }
-
-    // Function to show modal with issue details
-    function showModal(issue) {
-      document.getElementById('issueId').value = issue.id;
-      document.getElementById('status').value = issue.status || 'pending';
-      document.getElementById('adminNotes').value = issue.admin_notes || '';
-      
-      // Format date
-      const reportedDate = issue.created_at ? new Date(issue.created_at).toLocaleDateString() : 'N/A';
-      
-      // Populate issue details
-      issueDetails.innerHTML = `
-        <div class="detail-row">
-          <span class="detail-label">Issue ID:</span>
-          <span>${issue.id}</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">Category:</span>
-          <span>${issue.category || 'N/A'}</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">Description:</span>
-          <span>${issue.description || 'N/A'}</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">Location:</span>
-          <span>${issue.address || 'N/A'}</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">Reported By:</span>
-          <span>${issue.user_email || 'N/A'}</span>
-        </div>
-        <div class="detail-row">
-          <span class="detail-label">Reported On:</span>
-          <span>${reportedDate}</span>
-        </div>
+      const profile = Auth.currentProfile;
+      document.getElementById('officerBadge').innerHTML = `
+        <i class="fas fa-user-shield text-primary"></i> ${Utils.escapeHtml(profile?.full_name || 'Officer')} (${profile?.role || 'admin'})
       `;
-      
-      statusModal.style.display = "flex";
-    }
 
-    // Function to load issues from Supabase
-    async function loadIssues() {
-      try {
-        const { data: issues, error } = await supabase
-          .from('issues')
-          .select('*')
-          .order('created_at', { ascending: false });
-        
-        if (error) throw error;
-        
-        let pending = 0;
-        let inProgress = 0;
-        let resolved = 0;
-        
-        // Count by status
-        issues?.forEach(issue => {
-          if (issue.status === "pending" || issue.status === "reported") pending++;
-          else if (issue.status === "in-progress" || issue.status === "progress") inProgress++;
-          else if (issue.status === "resolved") resolved++;
+      let allComplaints = [];
+
+      // 2. Fetch and Render Reports
+      async function loadAdminData() {
+        const supabase = getSupabase();
+        if (!supabase) return;
+
+        try {
+          const { data, error } = await supabase
+            .from('reports')
+            .select('*')
+            .order('created_at', { ascending: false });
+
+          if (error) throw error;
+          allComplaints = data || [];
+
+          updateStats(allComplaints);
+          renderTable(filterComplaints(allComplaints));
+
+        } catch (err) {
+          console.error("Admin load error:", err);
+          document.getElementById('adminIssuesTableBody').innerHTML = `
+            <tr><td colspan="7" class="text-danger" style="text-align: center; padding: 2rem;">
+              Failed to load reports: ${err.message}. Ensure your account has the 'admin' role in Supabase profiles.
+            </td></tr>
+          `;
+        }
+      }
+
+      function updateStats(reports) {
+        document.getElementById('adminStatTotal').textContent = reports.length;
+        document.getElementById('adminStatPending').textContent = reports.filter(r => r.status === 'submitted').length;
+        document.getElementById('adminStatProgress').textContent = reports.filter(r => r.status === 'in-progress' || r.status === 'acknowledged').length;
+        document.getElementById('adminStatResolved').textContent = reports.filter(r => r.status === 'resolved').length;
+      }
+
+      function filterComplaints(reports) {
+        const query = document.getElementById('adminSearch').value.toLowerCase();
+        const status = document.getElementById('adminStatusFilter').value;
+        const category = document.getElementById('adminCategoryFilter').value;
+
+        return reports.filter(r => {
+          const matchesQuery = !query || 
+            (r.reference_number && r.reference_number.toLowerCase().includes(query)) ||
+            (r.title && r.title.toLowerCase().includes(query)) ||
+            (r.city && r.city.toLowerCase().includes(query)) ||
+            (r.pin_code && r.pin_code.includes(query));
+
+          const matchesStatus = status === 'all' || r.status === status;
+          const matchesCategory = category === 'all' || r.category === category;
+
+          return matchesQuery && matchesStatus && matchesCategory;
         });
-        
-        // Update statistics
-        pendingCount.textContent = pending;
-        progressCount.textContent = inProgress;
-        resolvedCount.textContent = resolved;
-        totalIssuesCount.textContent = issues?.length || 0;
-        
-        // Populate issues table
-        issuesTableBody.innerHTML = "";
-        
-        if (!issues || issues.length === 0) {
-          issuesTableBody.innerHTML = `
-            <tr>
-              <td colspan="6" style="text-align: center; padding: 2rem;">
-                No issues reported yet.
-              </td>
-            </tr>
+      }
+
+      function renderTable(reports) {
+        const tbody = document.getElementById('adminIssuesTableBody');
+
+        if (!reports || reports.length === 0) {
+          tbody.innerHTML = `
+            <tr><td colspan="7" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+              No complaints match the selected filters.
+            </td></tr>
           `;
           return;
         }
-        
-        issues.forEach(issue => {
-          const row = document.createElement('tr');
-          
-          // Format date
-          const reportedDate = issue.created_at ? new Date(issue.created_at).toLocaleDateString() : "N/A";
-          
-          // Status class
-          let statusClass = "status-pending";
-          let displayStatus = issue.status || "pending";
-          if (issue.status === "in-progress" || issue.status === "progress") {
-            statusClass = "status-in-progress";
-            displayStatus = issue.status === "progress" ? "in-progress" : issue.status;
-          }
-          else if (issue.status === "resolved") statusClass = "status-resolved";
-          
-          row.innerHTML = `
-            <td>${issue.id.substring(0, 8)}</td>
-            <td>${issue.category || "N/A"}</td>
-            <td>${issue.description ? (issue.description.length > 50 ? issue.description.substring(0, 50) + '...' : issue.description) : "N/A"}</td>
-            <td>${issue.address ? (issue.address.split(',')[0]) : "N/A"}</td>
-            <td><span class="status ${statusClass}">${displayStatus}</span></td>
-            <td>
-              <button class="action-btn view-btn" data-id="${issue.id}">View Details</button>
+
+        tbody.innerHTML = reports.map(r => `
+          <tr>
+            <td style="font-family: monospace; font-weight: 700; color: var(--primary);">
+              <a href="issue-details.html?ref=${r.reference_number}" target="_blank" title="View Public Detail Page">
+                ${r.reference_number} <i class="fas fa-external-link-alt fa-xs"></i>
+              </a>
             </td>
-          `;
-          
-          issuesTableBody.appendChild(row);
-        });
-        
-        // Add event listeners to view buttons
-        document.querySelectorAll('.view-btn').forEach(button => {
-          button.addEventListener('click', function() {
-            const issueId = this.getAttribute('data-id');
-            const issue = issues.find(i => i.id === issueId);
-            if (issue) {
-              showModal(issue);
+            <td><span class="badge badge-info">${r.category}</span></td>
+            <td>
+              <strong style="display: block; font-size: 0.95rem;">${Utils.escapeHtml(r.title)}</strong>
+              <span style="font-size: 0.8rem; color: var(--text-muted);">${Utils.escapeHtml(r.description.substring(0, 60))}...</span>
+            </td>
+            <td>
+              <div>${Utils.escapeHtml(r.locality ? r.locality + ', ' : '')}${Utils.escapeHtml(r.city)}</div>
+              <small style="color: var(--text-subtle);">PIN: ${r.pin_code}</small>
+            </td>
+            <td><span class="badge badge-${r.status}">${r.status}</span></td>
+            <td style="white-space: nowrap;">${Utils.formatDate(r.created_at)}</td>
+            <td>
+              <button class="btn btn-outline-primary btn-sm btn-update-status" data-id="${r.id}">
+                <i class="fas fa-pen-to-square"></i> Update Status
+              </button>
+            </td>
+          </tr>
+        `).join('');
+
+        // Attach modal trigger
+        document.querySelectorAll('.btn-update-status').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-id');
+            const report = allComplaints.find(c => c.id === id);
+            if (report) {
+              openStatusModal(report);
             }
           });
         });
-        
-      } catch (error) {
-        console.error("Error loading issues: ", error);
-        alert("Error loading issues: " + error.message);
       }
-    }
 
-    // Set up real-time subscription for issues
-    function setupIssuesListener() {
-      supabase
-        .channel('issues-channel')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'issues' }, (payload) => {
-          loadIssues(); // Reload issues when data changes
-        })
-        .subscribe();
-    }
+      // 3. Modal Functionality
+      const modal = document.getElementById('statusUpdateModal');
+      const modalReportId = document.getElementById('modalReportId');
+      const modalNewStatus = document.getElementById('modalNewStatus');
+      const modalAdminNotes = document.getElementById('modalAdminNotes');
+      const modalSummary = document.getElementById('modalReportSummary');
 
-    // Search functionality
-    searchInput.addEventListener('input', function() {
-      const searchTerm = this.value.toLowerCase();
-      const rows = issuesTableBody.getElementsByTagName('tr');
-      
-      for (let i = 0; i < rows.length; i++) {
-        const cells = rows[i].getElementsByTagName('td');
-        let found = false;
-        
-        for (let j = 0; j < cells.length; j++) {
-          if (cells[j].textContent.toLowerCase().includes(searchTerm)) {
-            found = true;
-            break;
-          }
+      function openStatusModal(report) {
+        modalReportId.value = report.id;
+        modalNewStatus.value = report.status;
+        modalAdminNotes.value = report.admin_notes || '';
+
+        modalSummary.innerHTML = `
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+            <strong style="color: var(--primary); font-family: monospace;">${report.reference_number}</strong>
+            <span class="badge badge-urgency-${report.urgency}">${report.urgency}</span>
+          </div>
+          <h4 style="font-size: 1.05rem; margin-bottom: 0.25rem;">${Utils.escapeHtml(report.title)}</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">${Utils.escapeHtml(report.locality ? report.locality + ', ' : '')}${Utils.escapeHtml(report.city)} (PIN: ${report.pin_code})</p>
+        `;
+
+        modal.classList.add('active');
+      }
+
+      function closeModal() {
+        modal.classList.remove('active');
+      }
+
+      document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+      document.getElementById('btnCancelStatus').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      // Submit Status Form
+      document.getElementById('formUpdateStatus').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const reportId = modalReportId.value;
+        const newStatus = modalNewStatus.value;
+        const notes = modalAdminNotes.value.trim();
+        const submitBtn = document.getElementById('btnSaveStatus');
+
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+        try {
+          await Api.updateReportStatus(reportId, newStatus, notes, Auth.currentUser.id);
+          Utils.showToast("Complaint status updated and logged in timeline!", "success");
+          closeModal();
+          await loadAdminData();
+        } catch (err) {
+          Utils.showToast("Failed to update status: " + err.message, "error");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i class="fas fa-check"></i> Save & Log Status Transition';
         }
-        
-        rows[i].style.display = found ? '' : 'none';
+      });
+
+      // 4. View Switching (Complaints vs Authorities)
+      const tabComplaints = document.getElementById('navIssuesTab');
+      const tabAuthorities = document.getElementById('navAuthoritiesTab');
+      const viewComplaints = document.getElementById('viewComplaints');
+      const viewAuthorities = document.getElementById('viewAuthorities');
+
+      tabComplaints.addEventListener('click', () => {
+        tabComplaints.classList.add('active');
+        tabAuthorities.classList.remove('active');
+        viewComplaints.style.display = 'block';
+        viewAuthorities.style.display = 'none';
+      });
+
+      tabAuthorities.addEventListener('click', () => {
+        tabAuthorities.classList.add('active');
+        tabComplaints.classList.remove('active');
+        viewComplaints.style.display = 'none';
+        viewAuthorities.style.display = 'block';
+        renderAuthoritiesTable();
+      });
+
+      function renderAuthoritiesTable() {
+        const tbody = document.getElementById('adminAuthoritiesTableBody');
+        const list = RoutingEngine.getAllAuthorities();
+
+        tbody.innerHTML = list.map(a => `
+          <tr>
+            <td>
+              <strong>${Utils.escapeHtml(a.name)}</strong>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">${Utils.escapeHtml(a.type)}</div>
+            </td>
+            <td>${Utils.escapeHtml(a.department || 'Civic Services')}</td>
+            <td>${Utils.escapeHtml(a.city || a.state)}</td>
+            <td><code>${a.pinPrefixes.length > 0 ? a.pinPrefixes.join(', ') + 'xxx' : 'National'}</code></td>
+            <td>
+              <span class="badge ${a.isVerified ? 'badge-resolved' : 'badge-reported'}">
+                ${a.isVerified ? 'Verified' : 'Suggested'}
+              </span>
+            </td>
+            <td>${a.helpline || '1969'}</td>
+            <td><a href="${a.officialPortal}" target="_blank" rel="noopener noreferrer">${a.officialPortal}</a></td>
+          </tr>
+        `).join('');
+      }
+
+      // Filter events
+      document.getElementById('adminSearch').addEventListener('input', () => renderTable(filterComplaints(allComplaints)));
+      document.getElementById('adminStatusFilter').addEventListener('change', () => renderTable(filterComplaints(allComplaints)));
+      document.getElementById('adminCategoryFilter').addEventListener('change', () => renderTable(filterComplaints(allComplaints)));
+      document.getElementById('btnRefreshReports').addEventListener('click', loadAdminData);
+
+      // Sign out
+      document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+        Auth.signOut('admin-login.html');
+      });
+
+      // Initial data load
+      await loadAdminData();
+
+      // Realtime subscription
+      const supabase = getSupabase();
+      if (supabase) {
+        supabase
+          .channel('public:reports')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'reports' }, () => {
+            loadAdminData();
+          })
+          .subscribe();
       }
     });
-
-    // Initialize the app
-    loadIssues();
-    setupIssuesListener();
   </script>
 </body>
 </html>

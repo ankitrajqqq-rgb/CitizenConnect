@@ -1,19 +1,27 @@
-<!-- logout.html -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="refresh" content="2; url=login.html" />
-  <title>CitizenConnect - Logout</title>
-  <style>
-    body { font-family: Arial, sans-serif; background: #f8f9fa; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0;}
-    .message { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); text-align: center;}
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CitizenConnect — Logging Out...</title>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
-<body>
-  <div class="message">
-    <h2>You have been logged out.</h2>
-    <p>Redirecting to login page...</p>
+<body style="display: flex; align-items: center; justify-content: center; height: 100vh; background: var(--bg-body); text-align: center;">
+  <div class="card" style="padding: 3rem 2rem; max-width: 400px;">
+    <div style="font-size: 2.5rem; color: var(--primary); margin-bottom: 1rem;">
+      <i class="fas fa-spinner fa-spin"></i>
+    </div>
+    <h3>Signing Out...</h3>
+    <p style="color: var(--text-muted); margin-top: 0.5rem;">Clearing your session securely and redirecting to the login portal.</p>
   </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await Auth.signOut('login.html');
+    });
+  </script>
 </body>
 </html>

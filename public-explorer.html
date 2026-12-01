@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CitizenConnect — Public Civic Issue Explorer & Map</title>
+  <meta name="description" content="Explore verified community complaints across Indian cities and PIN codes. Support existing issues to prioritize civic repairs without filing duplicates." />
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+
+  <style>
+    #explorerMap {
+      height: 480px;
+      width: 100%;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 2rem;
+      z-index: 10;
+    }
+    .explorer-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Header -->
+  <header class="site-header">
+    <div class="nav-container">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-icon"><i class="fas fa-landmark-flag"></i></div>
+        <span>CitizenConnect</span>
+        <span class="brand-badge">Public Map</span>
+      </a>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">
+        <i class="fas fa-bars"></i>
+      </button>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" class="nav-link"><i class="fas fa-home"></i> Home</a></li>
+        <li><a href="public-explorer.html" class="nav-link active"><i class="fas fa-map-marked-alt"></i> Public Explorer</a></li>
+        <li><a href="report-issue.html" class="nav-link"><i class="fas fa-plus-circle"></i> File Complaint</a></li>
+        <li><a href="dashboard.html" class="nav-link"><i class="fas fa-columns"></i> My Dashboard</a></li>
+      </ul>
+
+      <div class="nav-actions" id="navActions">
+        <a href="report-issue.html" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Report Issue</a>
+      </div>
+    </div>
+  </header>
+
+  <main style="padding: 2.5rem 0 5rem; flex: 1;">
+    <div class="container">
+      
+      <!-- Explorer Title & Header -->
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+        <div>
+          <span style="font-size: 0.85rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px;">Public Neighborhood Awareness</span>
+          <h1 style="font-size: 2.25rem; margin-top: 0.25rem;">Civic Problem Explorer</h1>
+          <p style="margin-top: 0.35rem; color: var(--text-muted);">
+            Discover issues reported in your locality. Support existing reports to elevate priority instead of submitting duplicates.
+          </p>
+        </div>
+        <div>
+          <a href="report-issue.html" class="btn btn-primary">
+            <i class="fas fa-bullhorn"></i> Report Unlisted Problem
+          </a>
+        </div>
+      </div>
+
+      <!-- Search & Filters Card -->
+      <div class="card" style="margin-bottom: 1.5rem; padding: 1.25rem;">
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+          <div style="flex: 2; min-width: 220px;">
+            <div class="input-icon-wrapper">
+              <i class="fas fa-search"></i>
+              <input type="text" id="filterLocality" class="form-control" placeholder="Search Locality, City, or Landmark..." />
+            </div>
+          </div>
+
+          <div style="flex: 1; min-width: 140px;">
+            <input type="text" id="filterPin" class="form-control" placeholder="Filter by 6-digit PIN" maxlength="6" />
+          </div>
+
+          <div style="flex: 1; min-width: 160px;">
+            <select id="filterCategory" class="form-control form-select">
+              <option value="all">All Categories</option>
+              <option value="roads">Roads & Potholes</option>
+              <option value="garbage">Garbage & Sanitation</option>
+              <option value="water_supply">Water Supply</option>
+              <option value="drainage">Drainage & Sewage</option>
+              <option value="streetlights">Streetlights</option>
+              <option value="electricity">Electricity</option>
+            </select>
+          </div>
+
+          <div style="flex: 1; min-width: 140px;">
+            <select id="filterStatus" class="form-control form-select">
+              <option value="all">All Statuses</option>
+              <option value="submitted">Reported</option>
+              <option value="in-progress">In Progress</option>
+              <option value="resolved">Resolved</option>
+            </select>
+          </div>
+
+          <button id="btnApplyFilter" class="btn btn-outline-primary" style="padding: 0.75rem 1.25rem;">
+            <i class="fas fa-filter"></i> Apply
+          </button>
+        </div>
+      </div>
+
+      <!-- Leaflet Interactive Geographic Map -->
+      <div id="explorerMap"></div>
+
+      <!-- Public Complaints Grid -->
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+        <h3 style="font-size: 1.35rem;" id="resultsCount">Public Complaints (Loading...)</h3>
+        <span style="font-size: 0.85rem; color: var(--text-muted);"><i class="fas fa-shield"></i> Privacy Redacted by Law</span>
+      </div>
+
+      <div id="publicIssuesGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.5rem;">
+        <!-- Dynamically rendered -->
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="site-footer" style="padding: 2.5rem 0; margin-top: auto;">
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem;">
+      <div>CitizenConnect India &copy; 2026. Public Civic Intelligence Portal.</div>
+      <div>
+        <a href="index.html" style="color: #94a3b8; margin-right: 1.5rem;">Home</a>
+        <a href="help.html" style="color: #94a3b8;">Help & Privacy</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/routing.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      let map = null;
+      let markersLayer = L.layerGroup();
+      let publicReports = [];
+
+      // Check URL search parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('pin')) {
+        document.getElementById('filterPin').value = urlParams.get('pin');
+      }
+      if (urlParams.get('search')) {
+        document.getElementById('filterLocality').value = urlParams.get('search');
+      }
+
+      // Initialize Leaflet Map
+      function initMap() {
+        map = L.map('explorerMap').setView([20.5937, 78.9629], 5); // India center
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+          maxZoom: 18
+        }).addTo(map);
+
+        markersLayer.addTo(map);
+      }
+
+      initMap();
+
+      async function fetchAndRenderExplorer() {
+        const pin_code = document.getElementById('filterPin').value.trim();
+        const city = document.getElementById('filterLocality').value.trim();
+        const category = document.getElementById('filterCategory').value;
+        const status = document.getElementById('filterStatus').value;
+
+        try {
+          publicReports = await Api.getPublicReports({ pin_code, city, category, status, limit: 60 });
+          renderMapMarkers(publicReports);
+          renderCards(publicReports);
+        } catch (err) {
+          console.error("Explorer fetch error:", err);
+          document.getElementById('publicIssuesGrid').innerHTML = `
+            <div class="alert alert-danger" style="grid-column: 1 / -1; text-align: center;">
+              Could not load public issues. Please check your Supabase schema and network connection.
+            </div>
+          `;
+        }
+      }
+
+      function renderMapMarkers(reports) {
+        markersLayer.clearLayers();
+        const validCoords = [];
+
+        reports.forEach(report => {
+          if (report.latitude && report.longitude) {
+            validCoords.push([report.latitude, report.longitude]);
+            
+            const marker = L.marker([report.latitude, report.longitude]);
+            marker.bindPopup(`
+              <div style="font-family: var(--font-main); padding: 4px;">
+                <span class="badge badge-${report.status}">${report.status}</span>
+                <h4 style="margin: 6px 0 4px; font-size: 14px;">${Utils.escapeHtml(report.title)}</h4>
+                <p style="font-size: 12px; color: #64748b; margin: 0 0 6px;">${Utils.escapeHtml(report.locality || '')}, ${Utils.escapeHtml(report.city || '')} (${report.pin_code})</p>
+                <a href="issue-details.html?ref=${report.reference_number}" style="font-size: 12px; font-weight: bold; color: var(--primary);">View Details & Track &rarr;</a>
+              </div>
+            `);
+            markersLayer.addLayer(marker);
+          }
+        });
+
+        if (validCoords.length > 0) {
+          map.fitBounds(L.latLngBounds(validCoords), { padding: [40, 40], maxZoom: 14 });
+        }
+      }
+
+      function renderCards(reports) {
+        const grid = document.getElementById('publicIssuesGrid');
+        document.getElementById('resultsCount').textContent = `Showing ${reports.length} Verified Issue${reports.length !== 1 ? 's' : ''}`;
+
+        if (!reports || reports.length === 0) {
+          grid.innerHTML = `
+            <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 4rem 2rem;">
+              <i class="fas fa-search-location fa-3x" style="color: var(--text-subtle); margin-bottom: 1rem;"></i>
+              <h3>No Public Complaints Found in this Area</h3>
+              <p style="color: var(--text-muted); margin-top: 0.5rem;">Try broadening your filter or be the first to report an issue for your PIN code.</p>
+              <a href="report-issue.html" class="btn btn-primary" style="margin-top: 1.25rem;"><i class="fas fa-plus"></i> File Complaint</a>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = reports.map(report => `
+          <div class="card" style="display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+              <span class="badge badge-${report.status}">${report.status}</span>
+              <span class="badge badge-urgency-${report.urgency}">${report.urgency}</span>
+            </div>
+
+            <h4 style="font-size: 1.15rem; margin-bottom: 0.5rem; line-height: 1.35;">
+              <a href="issue-details.html?ref=${report.reference_number}" style="color: var(--text-main);">
+                ${Utils.escapeHtml(report.title)}
+              </a>
+            </h4>
+
+            <p style="font-size: 0.875rem; color: var(--text-muted); flex: 1; margin-bottom: 1rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+              ${Utils.escapeHtml(report.description)}
+            </p>
+
+            <div style="background: var(--bg-surface); border-radius: var(--radius-sm); padding: 0.75rem; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.35rem;">
+              <div><i class="fas fa-map-marker-alt text-primary"></i> <strong>Area:</strong> ${Utils.escapeHtml(report.locality ? report.locality + ', ' : '')}${Utils.escapeHtml(report.city)} (PIN: ${report.pin_code})</div>
+              <div><i class="fas fa-building text-primary"></i> <strong>Assigned Authority:</strong> ${Utils.escapeHtml(report.authority_name || 'Municipal Corp')}</div>
+            </div>
+
+            <div style="border-top: 1px solid var(--border-light); padding-top: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
+              <button class="btn btn-outline btn-sm btn-upvote" data-id="${report.id}" style="display: flex; align-items: center; gap: 0.4rem;">
+                <i class="fas fa-thumbs-up"></i>
+                <span>Support (${report.upvotes || 0})</span>
+              </button>
+              <a href="issue-details.html?ref=${report.reference_number}" class="btn btn-outline-primary btn-sm">
+                Details &rarr;
+              </a>
+            </div>
+          </div>
+        `).join('');
+
+        // Attach upvote event listeners
+        document.querySelectorAll('.btn-upvote').forEach(btn => {
+          btn.addEventListener('click', async (e) => {
+            const reportId = btn.getAttribute('data-id');
+            const currentUser = Auth.currentUser;
+            if (!currentUser) {
+              Utils.showToast("Please sign in to support this civic issue.", "warning");
+              setTimeout(() => {
+                window.location.href = `login.html?returnUrl=${encodeURIComponent(window.location.href)}`;
+              }, 1200);
+              return;
+            }
+
+            btn.disabled = true;
+            try {
+              const res = await Api.toggleSupport(reportId, currentUser.id);
+              btn.innerHTML = `<i class="fas fa-thumbs-up" style="color: ${res.supported ? 'var(--primary)' : 'inherit'};"></i> <span>Support (${res.count})</span>`;
+              Utils.showToast(res.supported ? "Issue supported! Community priority increased." : "Support removed.", "success");
+            } catch (err) {
+              Utils.showToast(err.message, "error");
+            } finally {
+              btn.disabled = false;
+            }
+          });
+        });
+      }
+
+      // Filter events
+      document.getElementById('btnApplyFilter').addEventListener('click', fetchAndRenderExplorer);
+      document.getElementById('filterCategory').addEventListener('change', fetchAndRenderExplorer);
+      document.getElementById('filterStatus').addEventListener('change', fetchAndRenderExplorer);
+      document.getElementById('filterLocality').addEventListener('keyup', (e) => {
+        if (e.key === 'Enter') fetchAndRenderExplorer();
+      });
+
+      // Initial fetch
+      await fetchAndRenderExplorer();
+    });
+  </script>
+</body>
+</html>

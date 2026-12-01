@@ -2,97 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CitizenConnect - Sign Up</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f0f2f5;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-    }
-    .container {
-      background: white;
-      padding: 2rem;
-      border-radius: 10px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-      width: 350px;
-    }
-    input {
-      width: 100%;
-      padding: 10px;
-      margin: 8px 0;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-    }
-    button {
-      width: 100%;
-      padding: 10px;
-      margin-top: 10px;
-      background: #4361ee;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    button:hover { background: #364fbb; }
-    .link { text-align: center; margin-top: 10px; }
-    .link a { color: #4361ee; text-decoration: none; }
-  </style>
+  <meta http-equiv="refresh" content="0; url=login.html?mode=signup" />
+  <title>CitizenConnect — Redirecting to Sign Up</title>
 </head>
-<body>
-  <div class="container">
-    <h2>Create Account</h2>
-    <form id="signupForm">
-      <input type="text" id="name" placeholder="Full Name" required />
-      <input type="email" id="email" placeholder="Email" required />
-      <input type="password" id="password" placeholder="Password" required />
-      <button type="submit">Sign Up</button>
-    </form>
-    <div class="link">Already have an account? <a href="login.html">Login</a></div>
-  </div>
-
-  <!-- Supabase Signup Script -->
-  <script type="module">
-    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-
-    const supabaseUrl = "https://aulhxgfmfmglokzctcjb.supabase.co";
-    const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF1bGh4Z2ZtZm1nbG9remN0Y2piIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY5NTM5NjUsImV4cCI6MjA5MjUyOTk2NX0.d5J8NHSp4Rkgjkb7_W7dsJeHLGr8nRh8FPuVwPBOzeo";
-
-    const supabase = createClient(supabaseUrl, supabaseKey);
-
-    document.getElementById('signupForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const name = document.getElementById('name').value;
-      const email = document.getElementById('email').value;
-      const password = document.getElementById('password').value;
-
-      try {
-        const { data, error } = await supabase.auth.signUp({
-          email: email,
-          password: password,
-          options: {
-            data: {
-              name: name
-            }
-          }
-        });
-
-        if (error) throw error;
-
-        if (data.user) {
-          alert("Signup successful! Please check your email to verify your account.");
-          window.location.href = "login.html";
-        } else {
-          alert("Signup successful! Please login.");
-          window.location.href = "login.html";
-        }
-      } catch (error) {
-        alert("Error: " + error.message);
-      }
-    });
-  </script>
+<body style="font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; background: #f8fafc; color: #475569;">
+  <p>Redirecting to Citizen Registration... <a href="login.html?mode=signup">Click here if not redirected</a>.</p>
 </body>
 </html>

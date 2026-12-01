@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CitizenConnect — Help, Civic Authority Guide & Privacy Policy</title>
+  <meta name="description" content="Official civic guidance, municipal authority jurisdiction guide, helpline directory, and citizen privacy policy for India." />
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .faq-item {
+      background: #fff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+    .faq-question {
+      padding: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .faq-answer {
+      padding: 0 1.25rem 1.25rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      display: none;
+    }
+    .faq-item.active .faq-answer {
+      display: block;
+    }
+    .faq-item.active .faq-icon {
+      transform: rotate(180deg);
+    }
+    .faq-icon {
+      transition: transform var(--transition-fast);
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Header -->
+  <header class="site-header">
+    <div class="nav-container">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-icon"><i class="fas fa-landmark-flag"></i></div>
+        <span>CitizenConnect</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="index.html" class="nav-link"><i class="fas fa-home"></i> Home</a></li>
+        <li><a href="report-issue.html" class="nav-link"><i class="fas fa-plus-circle"></i> File Complaint</a></li>
+        <li><a href="public-explorer.html" class="nav-link"><i class="fas fa-map-marked-alt"></i> Public Explorer</a></li>
+        <li><a href="dashboard.html" class="nav-link"><i class="fas fa-columns"></i> My Reports</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-primary btn-sm">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <main style="padding: 3rem 0 5rem; flex: 1;">
+    <div class="container-sm">
+
+      <div style="text-align: center; max-width: 650px; margin: 0 auto 3rem;">
+        <span style="font-size: 0.85rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px;">Support & Transparency</span>
+        <h1 style="font-size: 2.35rem; margin-top: 0.25rem;">Citizen Guidance & FAQ</h1>
+        <p style="margin-top: 0.5rem; color: var(--text-muted);">Everything you need to know about civic jurisdiction routing, structured complaint dispatch, and privacy.</p>
+      </div>
+
+      <!-- Emergency Indian Helplines -->
+      <div class="card" style="padding: 1.75rem; margin-bottom: 2.5rem; background: #eff6ff; border-color: var(--primary-border);">
+        <h3 style="font-size: 1.2rem; color: var(--primary); margin-bottom: 1rem;"><i class="fas fa-phone-volume"></i> Verified National Civic Helplines</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; font-size: 0.9rem;">
+          <div style="background: #fff; padding: 0.75rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+            <strong style="display: block;">Swachh Bharat Urban:</strong>
+            <span style="color: var(--primary); font-weight: 700; font-size: 1.1rem;">1969</span>
+          </div>
+          <div style="background: #fff; padding: 0.75rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+            <strong style="display: block;">Drinking Water & Sewerage:</strong>
+            <span style="color: var(--primary); font-weight: 700; font-size: 1.1rem;">1916</span>
+          </div>
+          <div style="background: #fff; padding: 0.75rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+            <strong style="display: block;">Power Supply (DISCOMs):</strong>
+            <span style="color: var(--primary); font-weight: 700; font-size: 1.1rem;">1912</span>
+          </div>
+          <div style="background: #fff; padding: 0.75rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+            <strong style="display: block;">CPGRAMS Central Grievance:</strong>
+            <span style="color: var(--primary); font-weight: 700; font-size: 1.1rem;">1800-11-4000</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- FAQ Section -->
+      <div style="margin-bottom: 3.5rem;" id="faq">
+        <h2 style="font-size: 1.65rem; margin-bottom: 1.25rem;"><i class="fas fa-circle-question text-primary"></i> Frequently Asked Questions</h2>
+
+        <div class="faq-item active">
+          <div class="faq-question">
+            <span>How does CitizenConnect know which authority is responsible?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            CitizenConnect uses an intelligent jurisdiction engine that correlates your 6-digit Indian PIN code, city, and problem category. For instance, garbage complaints in Bengaluru (PIN 560xxx) route to BBMP, water pipeline leaks route to BWSSB, and power disruptions route to BESCOM. In Delhi (PIN 110xxx), roads wider than 60 feet route to Delhi PWD, while internal colony roads route to MCD.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>What happens if my PIN code is not in a major metropolitan area?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            When an exact municipality cannot be determined by PIN prefix, the platform matches your district and state administrative offices. If no verified municipal email exists, the issue is escalated to the national public grievance portal (CPGRAMS or Swachh Bharat Urban) with verified portal links and helpline numbers.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Is my personal phone number or home address visible to the public?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            <strong>No, never.</strong> On the Public Explorer and community map, personal data is strictly redacted. Names are masked (e.g., A. R***), phone numbers and emails are removed, and exact street numbers are generalized to the ward or locality level. Only the assigned authority receives your contact details for genuine verification purposes.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Can I support an existing issue instead of filing a duplicate?</span>
+            <i class="fas fa-chevron-down faq-icon"></i>
+          </div>
+          <div class="faq-answer">
+            Yes! If another neighbor has already reported the same pothole, dark street, or garbage pile, click the <strong>"Support"</strong> button on the Public Explorer. This increments the community priority counter and notifies the grievance cell without clogging the queue with duplicate reports.
+          </div>
+        </div>
+      </div>
+
+      <!-- Privacy & Compliance Policy -->
+      <div class="card" style="padding: 2.25rem;" id="privacy">
+        <h2 style="font-size: 1.65rem; margin-bottom: 1rem;"><i class="fas fa-shield-halved text-primary"></i> Privacy & Data Governance Statement</h2>
+        
+        <p style="margin-bottom: 1rem;">
+          CitizenConnect is built with a <strong>privacy-by-design</strong> architecture complying with Indian digital data protection principles:
+        </p>
+
+        <ul style="padding-left: 1.5rem; line-height: 1.7; color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">
+          <li><strong>Purpose Limitation:</strong> We collect citizen names, emails, and coordinates solely for the transmission and resolution of civic complaints.</li>
+          <li><strong>Data Minimization:</strong> Phone numbers are optional and only used for field verification by municipal workers.</li>
+          <li><strong>Public Redaction:</strong> All community discovery feeds redact personally identifiable information (PII).</li>
+          <li><strong>Transparent Status:</strong> We maintain a factual separation between an email dispatch notice and official municipal acceptance.</li>
+        </ul>
+
+        <div style="border-top: 1px solid var(--border-light); padding-top: 1rem; font-size: 0.85rem; color: var(--text-subtle);">
+          For data inquiries, contact the grievance redressal coordinator at <a href="mailto:support@citizenconnect.org.in">support@citizenconnect.org.in</a>.
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="site-footer" style="padding: 2rem 0; margin-top: auto;">
+    <div class="container" style="text-align: center; font-size: 0.85rem;">
+      CitizenConnect India &copy; 2026. Empowering Indian Cities & Citizens.
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.faq-question').forEach(q => {
+        q.addEventListener('click', () => {
+          const item = q.parentElement;
+          item.classList.toggle('active');
+        });
+      });
+    });
+  </script>
+</body>
+</html>
